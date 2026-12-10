@@ -81,7 +81,7 @@ canvas{display:block;width:100%;height:auto;background:#0e161d;touch-action:none
       <h1>SQUARE <span style="color:#62edc8">SURVIVAL</span></h1>
     </div>
     <div style="text-align:right">
-      <div id="cloudStatus" class="sync-badge">☁ Firebase DB 연결됨</div>
+      <div id="cloudStatus" class="sync-badge">☁ Firebase SG 서버 대기 중</div>
       <small id="userLabel" style="display:block;margin-top:4px">비로그인 상태</small>
     </div>
   </header>
@@ -286,7 +286,7 @@ canvas{display:block;width:100%;height:auto;background:#0e161d;touch-action:none
 <script>
 (()=>{
 /* =========================================================
-   1. Firebase Realtime Database 연동 설정
+   1. Firebase Realtime Database 연동 설정 (싱가포르 서버)
    ========================================================= */
 const DB_URL = "https://cat-s-adventure-6140a-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
@@ -326,7 +326,9 @@ let currentUser = null;
 
 async function dbGetUser(id){
   const res = await fetch(`${DB_URL}/users/${safeKey(id)}.json`);
-  if(!res.ok) throw new Error('DB 연결 실패');
+  if(!res.ok){
+    throw new Error(`HTTP ${res.status}`);
+  }
   return await res.json();
 }
 
@@ -339,10 +341,10 @@ async function dbSaveUser(){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(currentUser)
     });
-    if(!res.ok) throw new Error('저장 오류');
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
     $('cloudStatus').textContent = '☁ 클라우드 동기화 완료';
   } catch(e) {
-    $('cloudStatus').textContent = '⚠ 동기화 오류 (규칙 확인)';
+    $('cloudStatus').textContent = `⚠ 저장 오류 (${e.message})`;
   }
 }
 
@@ -474,7 +476,7 @@ $('btnAuthSubmit').onclick = async () => {
   }
   $('btnAuthSubmit').disabled = true;
   $('authMsg').style.color = '#7deacb';
-  $('authMsg').textContent = 'Firebase 서버에서 계정 확인 중...';
+  $('authMsg').textContent = '싱가포르 Firebase 서버에서 계정 확인 중...';
   try {
     const existing = await dbGetUser(id);
     if(existing){
@@ -484,8 +486,8 @@ $('btnAuthSubmit').onclick = async () => {
         $('btnAuthSubmit').disabled = false;
         return;
       }
-      // 누락 필드 보완
       currentUser = Object.assign(defaultUserData(id, pw), existing);
+      $('cloudStatus').textContent = '☁ 클라우드 동기화 완료';
       toast(`${id}님 환영합니다! 클라우드 데이터를 불러왔습니다.`);
     } else {
       currentUser = defaultUserData(id, pw);
@@ -501,7 +503,7 @@ $('btnAuthSubmit').onclick = async () => {
     show('lobby');
   } catch(err) {
     $('authMsg').style.color = '#ff8596';
-    $('authMsg').textContent = '서버 연결에 실패했습니다. Firebase DB 규칙을 확인해 주세요.';
+    $('authMsg').textContent = `연결 실패 (${err.message}) - 규칙(.read/.write: true) 게시 여부를 확인해 주세요.`;
   }
   $('btnAuthSubmit').disabled = false;
 };
@@ -511,6 +513,7 @@ $('btnLogout').onclick = () => {
   currentUser = null;
   $('inpPw').value = '';
   $('userLabel').textContent = '비로그인 상태';
+  $('cloudStatus').textContent = '☁ Firebase SG 서버 대기 중';
   show('home');
 };
 
@@ -788,7 +791,6 @@ function startRound(){
   const isFiveBoss = (round % 5 === 0 && !isTenBoss);
 
   if(isFinal){
-    // 50라운드 최종 보스 (단독 등장 + 타임어택 45초)
     roundBudget = 0;
     spawnEnemy(true, true, true);
     const bObj = enemies[enemies.length - 1];
@@ -797,7 +799,6 @@ function startRound(){
     $('bossTitle').textContent = boss.label;
     playTone(140, 'sawtooth', 0.4, 0.25);
   } else if(isTenBoss){
-    // 10라운드 단위 보스: 보스 혼자만 나오고 제한시간 안에 잡아야 함
     roundBudget = 0;
     spawnEnemy(true, true, false);
     const bObj = enemies[enemies.length - 1];
@@ -806,7 +807,6 @@ function startRound(){
     $('bossTitle').textContent = boss.label;
     playTone(170, 'sawtooth', 0.3, 0.2);
   } else if(isFiveBoss){
-    // 5라운드 단위 보스: 체력바가 나오고 타임어택 없음 (일반 몬스터와 함께 등장)
     roundBudget = 12 + Math.floor(round * 1.4);
     spawnEnemy(true, false, false);
     const bObj = enemies[enemies.length - 1];
@@ -815,9 +815,7 @@ function startRound(){
     $('bossTitle').textContent = boss.label;
     playTone(210, 'triangle', 0.25, 0.18);
   } else {
-    // 일반 라운드: 몬스터를 다 잡거나 30초가 지나면 종료
     roundBudget = 10 + Math.floor(round * 1.5);
-    // 라운드 시작 시 초기 무리 즉시 생성
     const initSpawn = Math.min(roundBudget, 4 + Math.floor(round / 5));
     for(let i=0; i<initSpawn; i++){ spawnEnemy(false); spawnedCount++; }
   }
@@ -934,7 +932,6 @@ function shoot(now){
 }
 
 function gainKillExp(isBoss){
-  // 라운드를 많이 지날수록 점점 경험치를 많이 획득하는 시스템
   const roundScale = 1 + Math.pow(round, 1.32) * 0.18;
   const diffScale = difficulty === 'hard' ? 1.8 : difficulty === 'normal' ? 1.35 : 1.0;
   const base = isBoss ? 45 : 6;
@@ -949,7 +946,6 @@ async function finishGame(reason, win = false){
   $('top-upgrade').classList.remove('show');
   $('bossbox').classList.add('hide');
 
-  // 경험치 정산 및 레벨업마다 P +1 지급
   let lvUps = 0;
   currentUser.exp += runExp;
   while(currentUser.exp >= expNeeded(currentUser.lv)){
@@ -959,7 +955,6 @@ async function finishGame(reason, win = false){
     lvUps++;
   }
 
-  // 클리어 시 J 화폐 지급 및 난이도 해금
   let jReward = 0;
   let unlockText = '';
   if(win){
@@ -977,7 +972,6 @@ async function finishGame(reason, win = false){
     }
     playTone(720, 'triangle', 0.4, 0.25);
   } else {
-    // 패배 시에도 진행 라운드에 비례한 소량의 J 위로금 지급
     jReward = Math.floor(round * 0.5);
     currentUser.j += jReward;
     playTone(130, 'sawtooth', 0.35, 0.2);
@@ -1013,7 +1007,6 @@ function advanceRound(){
     finishGame('50라운드 최종 보스를 물리치고 살아남았습니다!', true);
     return;
   }
-  // 라운드가 지날 때마다 상단에서 능력 선택 UI가 내려오며 게임은 멈추지 않고 바로 다음 라운드 진행
   showTopAbilityChoices();
   round++;
   startRound();
@@ -1023,10 +1016,8 @@ function update(dt, now){
   if(paused) return;
   elapsed += dt;
 
-  // 초당 체력 재생
   if(st.regen > 0) st.hp = Math.min(st.max, st.hp + st.regen * dt);
 
-  // 플레이어 이동 (WASD + 터치)
   let mx = (down['오른쪽']?1:0) - (down['왼쪽']?1:0) + touchVec.x;
   let my = (down['아래']?1:0) - (down['위']?1:0) + touchVec.y;
   const md = Math.hypot(mx, my);
@@ -1035,7 +1026,6 @@ function update(dt, now){
     st.y += (my / md) * st.speed * dt;
   }
 
-  // 보스 타임어택 체크 (10라 단위 보스 및 50라 최종 보스)
   if(boss && boss.timed){
     boss.time -= dt;
     if(boss.time <= 0){
@@ -1044,7 +1034,6 @@ function update(dt, now){
     }
   }
 
-  // 몬스터 스폰 (10라/50라 단독 보스 라운드가 아닐 때만 생성)
   if(spawnedCount < roundBudget){
     spawnClock += dt;
     const interval = Math.max(0.35, 1.25 - round * 0.015);
@@ -1057,7 +1046,6 @@ function update(dt, now){
 
   shoot(now);
 
-  // 적 이동 및 플레이어 충돌 처리
   const dm = getDiffMult();
   for(const e of enemies){
     const dx = st.x - e.x, dy = st.y - e.y;
@@ -1081,7 +1069,6 @@ function update(dt, now){
     e.hitCd = Math.max(0, e.hitCd - dt);
   }
 
-  // 탄환 이동 및 명중 처리
   for(const b of bullets){
     b.x += b.vx * dt;
     b.y += b.vy * dt;
@@ -1118,7 +1105,6 @@ function update(dt, now){
   }
   bullets = bullets.filter(b => b.life > 0);
 
-  // 적 사망 처리
   enemies = enemies.filter(e => {
     if(e.hp <= 0){
       kills++;
@@ -1139,11 +1125,9 @@ function update(dt, now){
     return true;
   });
 
-  // 파티클 업데이트
   for(const p of particles){ p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
   particles = particles.filter(p => p.life > 0);
 
-  // 플레이어 사망 및 부활 체크
   if(st.hp <= 0){
     if(st.revive > 0){
       st.revive--;
@@ -1156,7 +1140,6 @@ function update(dt, now){
     }
   }
 
-  // 라운드 종료 조건: 몬스터를 다 잡았거나(스폰 완료 후 전멸) 30초가 지났을 때
   const allCleared = (spawnedCount >= roundBudget) && (enemies.length === 0) && !boss;
   const timeUp = (elapsed >= 30) && !(boss && boss.timed);
 
@@ -1164,7 +1147,6 @@ function update(dt, now){
     advanceRound();
   }
 
-  // HUD 업데이트
   $('round').textContent = `${round} / 50`;
   $('time').textContent = boss && boss.timed ? `${Math.ceil(boss.time)}s` : `${Math.max(0, Math.ceil(30 - elapsed))}`;
   $('kills').textContent = kills;
@@ -1185,7 +1167,6 @@ function draw(){
   g.fillStyle = '#0e161d';
   g.fillRect(0, 0, w, h);
 
-  // 배경 격자
   const sp = 50, ox = ((st.x % sp) + sp) % sp, oy = ((st.y % sp) + sp) % sp;
   g.strokeStyle = 'rgba(72, 231, 190, 0.14)';
   g.lineWidth = 1;
@@ -1198,7 +1179,6 @@ function draw(){
 
   const camX = w / 2 - st.x, camY = h / 2 - st.y;
 
-  // 몬스터 렌더링
   for(const e of enemies){
     const ex = e.x + camX, ey = e.y + camY;
     g.fillStyle = e.finalBoss ? '#7a0c2e' : e.boss ? '#b81d3d' : '#f04455';
@@ -1216,7 +1196,6 @@ function draw(){
       g.textAlign = 'center';
       g.fillText(e.finalBoss ? 'FINAL BOSS' : 'BOSS', ex, ey - e.size - 10);
     } else if(e.hp < e.max){
-      // 일반 몬스터 소형 체력바
       g.fillStyle = '#222';
       g.fillRect(ex - e.size, ey - e.size - 7, e.size * 2, 4);
       g.fillStyle = '#ff6b7a';
@@ -1224,7 +1203,6 @@ function draw(){
     }
   }
 
-  // 탄환 렌더링
   for(const b of bullets){
     g.fillStyle = b.crit ? '#ffd452' : '#fff3b0';
     g.beginPath();
@@ -1232,7 +1210,6 @@ function draw(){
     g.fill();
   }
 
-  // 파티클 렌더링
   for(const p of particles){
     g.fillStyle = p.color;
     g.globalAlpha = Math.max(0, p.life * 2.5);
@@ -1240,7 +1217,6 @@ function draw(){
   }
   g.globalAlpha = 1;
 
-  // 플레이어 캐릭터 (장착 스킨 반영)
   const sk = SKINS[currentUser.equippedSkin] || SKINS.blue;
   g.fillStyle = sk.color;
   g.shadowColor = sk.color;
@@ -1251,7 +1227,6 @@ function draw(){
   g.lineWidth = 2.5;
   g.strokeRect(w / 2 - 14, h / 2 - 14, 28, 28);
 
-  // 미니맵
   mg.fillStyle = 'rgba(12, 22, 30, 0.88)';
   mg.fillRect(0, 0, 130, 95);
   mg.fillStyle = sk.color;
