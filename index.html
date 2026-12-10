@@ -3,250 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SQUARE SURVIVAL - Cloud Edition</title>
+<title>Cat vs v Virus</title>
 <style>
 *{box-sizing:border-box;user-select:none}
-body{margin:0;background:#0a1118;color:#eaf6f4;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
-#app{max-width:1050px;margin:auto;padding:16px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-small,.muted{color:#8fa8b0}
-.brand{color:#62edc8;letter-spacing:3px;font-size:11px;font-weight:800}
-h1{font-size:clamp(22px,4vw,36px);margin:2px 0}
-.panel{background:#111e27;border:1px solid #29434d;border-radius:14px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.screen{min-height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;background:radial-gradient(circle at center,#183138,#0d161f 75%);position:relative}
-button{border:1px solid #3f5e68;border-radius:10px;background:#182a34;color:#fff;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}
-button:hover:not(:disabled){border-color:#62edc8;transform:translateY(-2px);box-shadow:0 4px 12px rgba(98,237,200,.2)}
-button:disabled{opacity:.38;cursor:not-allowed}
-.primary{background:#45e0b9;color:#061816;border:0}
-.primary:hover:not(:disabled){background:#63f5cf}
-.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
-.col{display:flex;flex-direction:column;gap:12px;width:min(100%,300px)}
-input[type=text],input[type=password]{width:100%;padding:12px 14px;border-radius:9px;border:1px solid #3a5761;background:#0d171e;color:#fff;font-size:15px;outline:none}
-input:focus{border-color:#62edc8}
-input[type=range]{accent-color:#45e0b9;width:100%}
+html,body{margin:0;padding:0;width:100vw;height:100vh;overflow:hidden;background:#070e17;color:#eaf6f4;font-family:'Pretendard',system-ui,-apple-system,sans-serif}
+#app{width:100vw;height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* 공통 버튼 및 입력창 */
+button{border:1px solid #35586c;border-radius:12px;background:linear-gradient(180deg,#182d3e,#10202d);color:#fff;padding:12px 24px;font-weight:800;font-size:15px;cursor:pointer;transition:.16s;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+button:hover:not(:disabled){border-color:#68d8ff;transform:translateY(-2px);box-shadow:0 6px 18px rgba(84,199,255,.28)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#47c8ff,#2d8cff);color:#041322;border:0;box-shadow:0 6px 20px rgba(45,140,255,.35)}
+.primary:hover:not(:disabled){background:linear-gradient(135deg,#72d6ff,#47a0ff)}
+input[type=text],input[type=password]{width:100%;padding:13px 16px;border-radius:11px;border:1px solid #355a70;background:#0a1520;color:#fff;font-size:15px;outline:none;transition:.15s}
+input:focus{border-color:#68d8ff;box-shadow:0 0 12px rgba(104,216,255,.25)}
+input[type=range]{accent-color:#47c8ff;width:100%}
 .hide{display:none!important}
 
-/* 로비 화면 전용 UI */
-.lobby-top-left{position:absolute;top:18px;left:18px;background:#13232d;border:1px solid #2f4d58;padding:10px 16px;border-radius:12px;text-align:left;min-width:170px}
-.lobby-top-right{position:absolute;top:18px;right:18px;display:flex;gap:10px;align-items:center}
-.coin-box{background:#13232d;border:1px solid #2f4d58;padding:9px 15px;border-radius:12px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
-.lobby-bot-left{position:absolute;bottom:18px;left:18px}
-.lobby-bot-right{position:absolute;bottom:18px;right:18px}
-.char-stage{width:170px;height:170px;border-radius:24px;background:radial-gradient(circle,#1f3e47,#0f1a22);border:2px solid #335863;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 0 35px rgba(69,224,185,.15)}
-.char-preview{width:54px;height:54px;border-radius:8px;transition:.2s;animation:float 2.4s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* 풀스크린 타이틀 / 설정 / 로그인 / 로비 / 난이도 */
+.screen{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;background:radial-gradient(circle at 50% 42%,#132c42 0%,#09131e 55%,#050a11 100%);position:relative;padding:24px}
+.bg-stars{position:absolute;inset:0;background-image:radial-gradient(#7dd3fc 1px,transparent 1px),radial-gradient(#38bdf8 1.5px,transparent 1.5px);background-size:60px 60px,110px 110px;background-position:0 0,30px 30px;opacity:.16;pointer-events:none}
+.brand-badge{background:rgba(71,200,255,.12);border:1px solid rgba(104,216,255,.4);color:#7ce0ff;padding:6px 16px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:3px}
+.game-logo{font-size:clamp(42px,6vw,74px);font-weight:900;margin:0;letter-spacing:-1px;background:linear-gradient(180deg,#ffffff 20%,#7ad7ff 70%,#2a85ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 24px rgba(45,140,255,.45))}
+.glass-box{background:rgba(14,27,40,.85);backdrop-filter:blur(10px);border:1px solid #2b4d63;border-radius:20px;padding:28px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.col{display:flex;flex-direction:column;gap:14px;width:min(100%,340px);z-index:2}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
 
-/* 난이도 그리드 */
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
-.diff-btn{min-height:145px;font-size:19px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+/* 로비 레이아웃 (화면 가득 채움) */
+.lobby-top-left{position:absolute;top:24px;left:28px;background:rgba(13,26,38,.9);border:1px solid #2e5268;padding:14px 20px;border-radius:16px;text-align:left;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.lobby-top-right{position:absolute;top:24px;right:28px;display:flex;gap:12px;align-items:center}
+.coin-pill{background:rgba(13,26,38,.9);border:1px solid #2e5268;padding:11px 18px;border-radius:14px;font-weight:900;font-size:17px;display:flex;align-items:center;gap:8px}
+.lobby-bot-left{position:absolute;bottom:28px;left:28px}
+.lobby-bot-right{position:absolute;bottom:28px;right:28px}
+.cat-pedestal{width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(71,200,255,.22) 0%,rgba(17,36,54,.6) 60%,transparent 75%);border:2px solid rgba(104,216,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:0 0 50px rgba(56,189,248,.2)}
+.bar{height:9px;background:#1e3344;border-radius:10px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#6ee7b7);transition:width .15s}
 
-/* 게임 스테이지 & 상단 논스톱 능력 드롭다운 */
-.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.stat{background:#162630;border:1px solid #2e4853;padding:8px 14px;border-radius:10px;min-width:95px}
-.stage{position:relative;overflow:hidden;border-radius:12px;border:1px solid #29434d}
-canvas{display:block;width:100%;height:auto;background:#0e161d;touch-action:none}
-#minimap{width:130px;height:95px;border:1px solid #496b68;position:absolute;top:10px;left:10px;border-radius:6px;pointer-events:none}
+/* 난이도 카드 */
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:min(90%,820px);z-index:2}
+.diff-card{min-height:190px;font-size:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:18px}
 
-/* 상단에서 내려오는 논스톱 능력 선택 배너 */
-#top-upgrade{position:absolute;top:0;left:50%;transform:translate(-50%,-110%);width:min(94%,740px);background:rgba(12,24,33,.94);border:1px solid #45e0b9;border-top:0;border-radius:0 0 16px 16px;padding:12px 14px;z-index:20;transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 12px 30px rgba(0,0,0,.65)}
+/* 인게임 풀스크린 컨테이너 */
+#game{width:100vw;height:100vh;position:relative;background:#070e17;overflow:hidden}
+#arena{display:block;width:100%;height:100%}
+
+/* 인게임 상단 좌측: 플레이어 체력 & 상태이상 */
+.hud-top-left{position:absolute;top:16px;left:16px;width:300px;background:rgba(10,20,30,.86);border:1px solid #2c4e63;border-radius:14px;padding:12px 16px;z-index:15;backdrop-filter:blur(6px)}
+.status-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;min-height:18px}
+.s-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px}
+.s-burn{background:rgba(239,68,68,.25);border:1px solid #ef4444;color:#fca5a5}
+.s-slow{background:rgba(34,197,94,.25);border:1px solid #22c55e;color:#86efac}
+
+/* 인게임 상단 우측: 라운드 / 시간 / 처치 / 스탯 / 일시정지 */
+.hud-top-right{position:absolute;top:16px;right:16px;display:flex;gap:10px;align-items:center;z-index:15}
+.stat-chip{background:rgba(10,20,30,.86);border:1px solid #2c4e63;padding:9px 15px;border-radius:12px;text-align:center;min-width:86px;backdrop-filter:blur(6px)}
+.stat-chip small{display:block;font-size:10px;color:#8bb0c4;font-weight:700}
+.stat-chip b{font-size:18px;font-weight:900}
+
+/* 미선택 능력 화살표 복구 버튼 */
+#pendingUpgBtn{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fde68a;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:900;z-index:22;animation:pulseBtn 1.2s infinite;box-shadow:0 0 20px rgba(245,158,11,.5)}
+@keyframes pulseBtn{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+
+/* 상단에서 내려오는 논스톱 능력 선택 UI */
+#top-upgrade{position:absolute;top:0;left:50%;transform:translate(-50%,-115%);width:min(92%,780px);background:rgba(10,21,32,.95);border:1px solid #47c8ff;border-top:0;border-radius:0 0 20px 20px;padding:14px 18px;z-index:25;transition:transform .32s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 40px rgba(0,0,0,.75)}
 #top-upgrade.show{transform:translate(-50%,0)}
-.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.upg-card{text-align:left;padding:10px;border-radius:10px;background:#162934;border:1px solid #3c5c66;display:flex;flex-direction:column;gap:4px;min-height:92px}
-.upg-card b{font-size:14px}
-.upg-card small{font-size:11px;line-height:1.3;color:#b8d0d6}
-.t-일반{border-color:#647d85}.t-일반 .tag{color:#a8c0c7}
-.t-레어{border-color:#3b9eff;background:#13263a}.t-레어 .tag{color:#66b5ff}
-.t-에픽{border-color:#b45cff;background:#221736}.t-에픽 .tag{color:#d299ff}
-.t-전설{border-color:#ffb72b;background:#2e2210;box-shadow:0 0 15px rgba(255,183,43,.25)}.t-전설 .tag{color:#ffd269}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.upg-card{text-align:left;padding:12px;border-radius:12px;background:#132638;border:1px solid #35586e;display:flex;flex-direction:column;gap:5px;min-height:98px}
+.upg-card b{font-size:15px}
+.upg-card small{font-size:12px;line-height:1.35;color:#c3dce8}
+.t-일반{border-color:#78909c}.t-일반 .tag{color:#cfd8dc}
+.t-레어{border-color:#38bdf8;background:#102940}.t-레어 .tag{color:#7dd3fc}
+.t-에픽{border-color:#c084fc;background:#231538}.t-에픽 .tag{color:#e9d5ff}
+.t-전설{border-color:#fbbf24;background:#2e210c;box-shadow:0 0 18px rgba(251,191,36,.3)}.t-전설 .tag{color:#fde68a}
 
-.bar{height:8px;background:#2c3d45;border-radius:10px;overflow:hidden;margin-top:5px}
-.bar>i{display:block;height:100%;background:#42e2bd;transition:width .15s}
-.hud{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+/* 보스 체력바 (타임어택 없음) */
+#bossbox{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:min(68%,680px);background:rgba(18,10,20,.9);border:1px solid #f43f5e;padding:10px 16px;border-radius:12px;z-index:15}
+
+/* 일시정지 & 획득 능력 등급별 정리 패널 */
+#pausebox{position:absolute;inset:0;background:rgba(5,11,18,.84);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:40;padding:24px}
+.pause-modal{background:#0f1f2e;border:1px solid #335870;border-radius:20px;width:min(92%,720px);max-height:85vh;overflow-y:auto;padding:24px;text-align:left}
+.tier-group{background:#14283b;border:1px solid #27465c;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.tier-group h4{margin:0 0 6px 0;font-size:14px}
+.tier-group p{margin:0;font-size:13px;line-height:1.5;color:#d6e8f2}
 
 /* 모달 (아이템 / 상점) */
-.modal-bg{position:fixed;inset:0;background:rgba(4,9,14,.8);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal{background:#12202a;border:1px solid #355561;border-radius:16px;width:min(100%,640px);max-height:85vh;overflow-y:auto;padding:20px;text-align:left}
-.shop-item{display:flex;justify-content:space-between;align-items:center;background:#172935;border:1px solid #2d4954;padding:12px 14px;border-radius:10px;margin-bottom:8px;gap:10px}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a3640;border:1px solid #62edc8;color:#fff;padding:10px 20px;border-radius:30px;font-weight:700;font-size:14px;z-index:100;pointer-events:none;opacity:0;transition:.25s}
-.toast.show{opacity:1;bottom:34px}
-.sync-badge{font-size:11px;padding:4px 9px;border-radius:20px;background:#142832;border:1px solid #2c4c57;color:#7deacb}
-@media(max-width:650px){.card-grid{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.lobby-top-left,.lobby-top-right,.lobby-bot-left,.lobby-bot-right{position:static;margin:4px 0}}
+.modal-bg{position:fixed;inset:0;background:rgba(4,9,14,.82);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:#10202e;border:1px solid #355970;border-radius:18px;width:min(100%,660px);max-height:84vh;overflow-y:auto;padding:24px;text-align:left}
+.shop-item{display:flex;justify-content:space-between;align-items:center;background:#162b3d;border:1px solid #2b4b61;padding:13px 16px;border-radius:12px;margin-bottom:10px;gap:12px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#133147;border:1px solid #68d8ff;color:#fff;padding:11px 22px;border-radius:30px;font-weight:800;font-size:14px;z-index:100;pointer-events:none;opacity:0;transition:.25s}
+.toast.show{opacity:1;bottom:38px}
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
-    <div>
-      <div class="brand">J.PJ.P CLOUD EDITION</div>
-      <h1>SQUARE <span style="color:#62edc8">SURVIVAL</span></h1>
-    </div>
-    <div style="text-align:right">
-      <div id="cloudStatus" class="sync-badge">☁ Firebase SG 서버 대기 중</div>
-      <small id="userLabel" style="display:block;margin-top:4px">비로그인 상태</small>
-    </div>
-  </header>
 
-  <!-- 1. 처음 화면 (플레이 버튼 + 아래 설정 버튼) -->
-  <section id="home" class="panel screen">
-    <div class="row">
-      <div style="width:46px;height:46px;background:#268cff;border:4px solid #b7e5ff;border-radius:6px"></div>
-      <b style="font-size:42px;color:#62edc8">VS</b>
-      <div style="width:46px;height:46px;background:#f04455;border:4px solid #ffb1c0;border-radius:6px"></div>
+  <!-- 1. 처음 타이틀 화면 -->
+  <section id="home" class="screen">
+    <div class="bg-stars"></div>
+    <div class="brand-badge">J.PJ.P STUDIO · CLOUD EDITION</div>
+    <canvas id="titleCatCanvas" width="160" height="120"></canvas>
+    <h1 class="game-logo">Cat vs v Virus</h1>
+    <p style="color:#9cc2d6;margin:0;font-size:16px">빛나는 푸른 고양이와 함께 바이러스 군단을 돌파하세요!</p>
+    <div class="col" style="margin-top:8px">
+      <button class="primary" id="btnHomePlay" style="font-size:19px;padding:16px">▶ 플레이</button>
+      <button id="btnHomeSetting" style="font-size:16px;padding:14px">⚙ 설정</button>
     </div>
-    <h2 style="font-size:clamp(28px,6vw,46px);margin:0">SQUARE SURVIVAL</h2>
-    <p class="muted">클라우드 계정 연동 · 120종 능력 · 50라운드 서바이벌</p>
-    <div class="col">
-      <button class="primary" id="btnHomePlay" style="font-size:18px;padding:14px">▶ 플레이</button>
-      <button id="btnHomeSetting">⚙ 설정</button>
-    </div>
+    <small id="cloudStatus" style="position:absolute;bottom:16px;right:22px;color:#68d8ff">☁ Firebase SG 서버 대기 중</small>
   </section>
 
   <!-- 2. 설정 화면 -->
-  <section id="setting" class="panel screen hide">
-    <h2>⚙ 게임 설정</h2>
-    <div class="panel" style="width:min(100%,460px);text-align:left">
-      <b>조작키 설정</b>
-      <div class="row" id="keybuttons" style="margin:12px 0"></div>
-      <small>버튼을 클릭한 뒤 원하는 알파벳 키를 누르세요.</small>
-      <hr style="border-color:#29434d;margin:16px 0">
-      <b>효과음 볼륨: <span id="voltxt">50%</span></b>
-      <input id="vol" type="range" min="0" max="100" value="50" style="margin-top:8px">
+  <section id="setting" class="screen hide">
+    <div class="bg-stars"></div>
+    <div class="glass-box" style="width:min(92%,500px);text-align:left;z-index:2">
+      <h2 style="margin-top:0;color:#7ce0ff">⚙ 게임 설정</h2>
+      <b>이동 조작키 설정</b>
+      <div class="row" id="keybuttons" style="margin:12px 0;justify-content:flex-start"></div>
+      <small style="color:#8bb0c4">변경할 방향 버튼을 클릭한 뒤 원하는 알파벳 키를 누르세요.</small>
+      <hr style="border-color:#26465c;margin:18px 0">
+      <b>효과음 볼륨: <span id="voltxt" style="color:#68d8ff">50%</span></b>
+      <input id="vol" type="range" min="0" max="100" value="50" style="margin-top:10px">
     </div>
-    <button id="btnSettingBack">← 돌아가기</button>
+    <button id="btnSettingBack" style="z-index:2">← 돌아가기</button>
   </section>
 
-  <!-- 3. 아이디 / 비밀번호 로그인 & 계정 생성 화면 -->
-  <section id="auth" class="panel screen hide">
-    <div class="brand">CLOUD ACCOUNT SYNC</div>
-    <h2 style="margin:0">계정 로그인 / 생성</h2>
-    <p class="muted" style="margin:0;font-size:13px">아이디와 비밀번호를 입력하면 다른 컴퓨터에서도 이어서 할 수 있습니다.</p>
-    <div class="col">
-      <input type="text" id="inpId" placeholder="아이디 입력 (영문/숫자/한글)" maxlength="20">
-      <input type="password" id="inpPw" placeholder="비밀번호 입력" maxlength="30">
-      <button class="primary" id="btnAuthSubmit">접속하기 (로그인 / 자동가입)</button>
+  <!-- 3. 계정 로그인 / 자동 회원가입 화면 -->
+  <section id="auth" class="screen hide">
+    <div class="bg-stars"></div>
+    <div class="glass-box col" style="width:min(92%,390px);z-index:2">
+      <div class="brand-badge" style="align-self:center">CLOUD ACCOUNT</div>
+      <h2 style="margin:4px 0">계정 접속</h2>
+      <p style="color:#9cc2d6;font-size:13px;margin:0">아이디와 비밀번호를 입력하면 다른 컴퓨터에서도 저장된 기록을 그대로 이어갈 수 있습니다.</p>
+      <input type="text" id="inpId" placeholder="아이디 입력 (2자 이상)" maxlength="20">
+      <input type="password" id="inpPw" placeholder="비밀번호 입력 (2자 이상)" maxlength="30">
+      <button class="primary" id="btnAuthSubmit">접속하기 (로그인 / 신규 생성)</button>
       <button id="btnAuthBack">← 처음으로</button>
+      <small id="authMsg" style="color:#ff8596;min-height:18px"></small>
     </div>
-    <small id="authMsg" style="color:#ff8596;min-height:18px"></small>
   </section>
 
-  <!-- 4. 로비 화면 (중앙 캐릭터, 좌상단 레벨, 우상단 J & P, 좌하단 아이템, 우하단 상점) -->
-  <section id="lobby" class="panel screen hide">
-    <!-- 왼쪽 상단: 레벨 -->
+  <!-- 4. 메인 로비 화면 -->
+  <section id="lobby" class="screen hide">
+    <div class="bg-stars"></div>
+
+    <!-- 왼쪽 상단: 레벨 & EXP -->
     <div class="lobby-top-left">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b style="color:#62edc8;font-size:18px" id="lobbyLv">LV. 1</b>
-        <small id="lobbyExpTxt">0 / 100 EXP</small>
+        <b style="color:#68d8ff;font-size:20px" id="lobbyLv">LV. 1</b>
+        <small id="lobbyExpTxt" style="color:#9cc2d6">0 / 100 EXP</small>
       </div>
       <div class="bar"><i id="lobbyExpBar" style="width:0%"></i></div>
-      <small id="lobbySub" style="display:block;margin-top:5px;font-size:11px">레벨업마다 P +1 지급</small>
+      <small style="display:block;margin-top:6px;font-size:11px;color:#7dd3fc">레벨업마다 💎 P +1 지급</small>
     </div>
 
-    <!-- 오른쪽 상단: 돈 J 와 돈 P -->
+    <!-- 오른쪽 상단: 돈 J & 돈 P -->
     <div class="lobby-top-right">
-      <div class="coin-box" title="게임 클리어 화폐 J"><span style="color:#ffd452">🟡 J</span> <span id="lobbyJ">0</span></div>
-      <div class="coin-box" title="레벨업 포인트 P"><span style="color:#62edc8">💎 P</span> <span id="lobbyP">0</span></div>
-      <button id="btnLogout" style="padding:8px 12px;font-size:12px">로그아웃</button>
+      <div class="coin-pill" title="클리어 화폐 J"><span>🟡 J</span> <span id="lobbyJ" style="color:#fde047">0</span></div>
+      <div class="coin-pill" title="레벨업 포인트 P"><span>💎 P</span> <span id="lobbyP" style="color:#68d8ff">0</span></div>
+      <button id="btnLogout" style="padding:10px 14px;font-size:13px">로그아웃</button>
     </div>
 
-    <!-- 중앙: 내 캐릭터 -->
-    <div class="char-stage">
-      <div id="lobbyChar" class="char-preview" style="background:#268cff;border:4px solid #b7e5ff;box-shadow:0 0 20px #268cff"></div>
-      <b id="lobbyName" style="margin-top:14px;font-size:15px">PLAYER</b>
-      <small id="lobbySkinName" style="font-size:11px;color:#7deacb">기본 블루 스퀘어</small>
+    <!-- 중앙: 달리는 푸른 고양이 캐릭터 -->
+    <div class="cat-pedestal">
+      <canvas id="lobbyCatCanvas" width="180" height="140"></canvas>
+    </div>
+    <div style="z-index:2;margin-top:-8px">
+      <h2 id="lobbyName" style="margin:0;font-size:24px;color:#fff">PLAYER</h2>
+      <small id="lobbySkinName" style="color:#7ce0ff;font-weight:700">스타라이트 블루 캣</small>
     </div>
 
-    <div style="margin-top:6px">
-      <button class="primary" id="btnLobbyPlay" style="font-size:19px;padding:14px 38px">▶ 플레이</button>
+    <div style="z-index:2;margin-top:4px">
+      <button class="primary" id="btnLobbyPlay" style="font-size:21px;padding:16px 48px">▶ 전투 시작</button>
     </div>
 
     <!-- 왼쪽 하단: 아이템 버튼 -->
     <div class="lobby-bot-left">
-      <button id="btnOpenItems">🎒 아이템</button>
+      <button id="btnOpenItems" style="padding:14px 24px;font-size:16px">🎒 아이템</button>
     </div>
 
     <!-- 오른쪽 하단: 상점 버튼 -->
     <div class="lobby-bot-right">
-      <button id="btnOpenShop">🏪 상점</button>
+      <button id="btnOpenShop" style="padding:14px 24px;font-size:16px">🏪 상점</button>
     </div>
   </section>
 
   <!-- 5. 난이도 선택 화면 -->
-  <section id="difficulty" class="panel screen hide">
-    <div>
-      <small class="brand">SELECT DIFFICULTY (50 ROUNDS)</small>
-      <h2 style="margin:4px 0">난이도 선택</h2>
-      <small class="muted">이전 난이도를 클리어해야 다음 난이도가 해금됩니다.</small>
+  <section id="difficulty" class="screen hide">
+    <div class="bg-stars"></div>
+    <div style="z-index:2">
+      <div class="brand-badge">SELECT DIFFICULTY · 50 WAVES</div>
+      <h2 style="font-size:32px;margin:10px 0 4px">난이도 선택</h2>
+      <p style="color:#9cc2d6;margin:0">이전 난이도를 클리어해야 다음 난이도가 해금됩니다.</p>
     </div>
-    <div class="grid3">
-      <button class="diff-btn primary" id="diffEasy">🟢<b>쉬움</b><small>UNLOCKED</small></button>
-      <button class="diff-btn" id="diffNormal" disabled>🟡<b>보통</b><small>🔒 쉬움 클리어 필요</small></button>
-      <button class="diff-btn" id="diffHard" disabled>🔴<b>어려움</b><small>🔒 보통 클리어 필요</small></button>
+    <div class="diff-grid">
+      <button class="diff-card primary" id="diffEasy">🟢<b>쉬움</b><small>일반 90% · 희귀 9% · 엘리트 1%</small></button>
+      <button class="diff-card" id="diffNormal" disabled>🟡<b>보통</b><small>🔒 쉬움 클리어 필요</small></button>
+      <button class="diff-card" id="diffHard" disabled>🔴<b>어려움</b><small>🔒 보통 클리어 필요</small></button>
     </div>
-    <button id="btnDiffBack">← 로비로 돌아가기</button>
+    <button id="btnDiffBack" style="z-index:2">← 로비로 돌아가기</button>
   </section>
 
-  <!-- 6. 인게임 화면 -->
+  <!-- 6. 인게임 풀스크린 화면 -->
   <section id="game" class="hide">
-    <div class="stats">
-      <div class="stat"><small>ROUND</small><div id="round" style="font-size:20px;font-weight:900;color:#62edc8">1 / 50</div></div>
-      <div class="stat"><small>TIME</small><div id="time" style="font-size:20px;font-weight:900">30</div></div>
-      <div class="stat"><small>KILLS</small><div id="kills" style="font-size:20px;font-weight:900">0</div></div>
-      <div class="stat"><small>RUN EXP</small><div id="runExp" style="font-size:20px;font-weight:900;color:#ffd452">+0</div></div>
-      <button id="pause">Ⅱ 일시정지</button>
+    <!-- 상단 좌측: 플레이어 체력 & 상태이상 -->
+    <div class="hud-top-left">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:#7ce0ff;font-size:13px">🐱 CAT HP</b>
+        <b id="hptext" style="font-size:14px">100 / 100</b>
+      </div>
+      <div class="bar" style="height:11px"><i id="hpbar" style="width:100%"></i></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#b8d8e8">
+        <span>⚔️ 공격력: <b id="damage" style="color:#fff">10</b></span>
+        <span>🛡️ 방어: <b id="armorTxt" style="color:#fff">0</b></span>
+        <span>👟 이속: <b id="spdTxt" style="color:#fff">240</b></span>
+      </div>
+      <div class="status-tags" id="statusTags"></div>
     </div>
 
-    <div class="stage">
-      <!-- 상단에서 내려오는 논스톱 능력 선택 UI -->
-      <div id="top-upgrade">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <b style="color:#62edc8;font-size:13px">⚡ 라운드 클리어! 능력을 선택하세요 (전투는 계속 진행됩니다)</b>
-          <button id="btnSkipUpg" style="padding:4px 10px;font-size:11px">닫기</button>
+    <!-- 상단 중앙: 못 고른 능력이 있을 때 나타나는 화살표 복구 버튼 -->
+    <button id="pendingUpgBtn" class="hide">▼ 미선택 능력 선택하기 (1)</button>
+
+    <!-- 상단에서 내려오는 논스톱 능력 선택 UI -->
+    <div id="top-upgrade">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:#68d8ff;font-size:14px" id="upgHeaderTxt">⚡ 라운드 클리어! 능력을 선택하세요 (전투는 계속 진행됩니다)</b>
+        <button id="btnSkipUpg" style="padding:5px 12px;font-size:12px">닫기 (나중에 고르기)</button>
+      </div>
+      <div class="card-grid" id="choices"></div>
+    </div>
+
+    <!-- 상단 우측: 라운드 / 남은 시간 / 처치 / 일시정지(능력도감) -->
+    <div class="hud-top-right">
+      <div class="stat-chip"><small>ROUND</small><b id="round" style="color:#68d8ff">1 / 50</b></div>
+      <div class="stat-chip"><small>TIME</small><b id="time">30</b></div>
+      <div class="stat-chip"><small>KILLS</small><b id="kills">0</b></div>
+      <div class="stat-chip"><small>EXP</small><b id="runExp" style="color:#fde047">+0</b></div>
+      <button id="pause" style="padding:12px 16px">⚙ 설정 / 능력목록</button>
+    </div>
+
+    <!-- 메인 게임 캔버스 (PC 화면 100% 꽉 채움) -->
+    <canvas id="arena"></canvas>
+
+    <!-- 보스 체력바 (타임어택 제거됨) -->
+    <div id="bossbox" class="hide">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b id="bossTitle" style="color:#fda4af;font-size:15px">BOSS</b>
+        <span id="bossHpNum" style="color:#fff;font-size:13px;font-weight:800"></span>
+      </div>
+      <div class="bar" style="height:11px"><i id="bossbar" style="background:linear-gradient(90deg,#f43f5e,#fb7185);width:100%"></i></div>
+    </div>
+
+    <!-- 일시정지 & 등급별 획득 능력 정리 모달 -->
+    <div id="pausebox" class="hide">
+      <div class="pause-modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h2 style="margin:0;color:#7ce0ff">⏸ 일시정지 & 획득 능력 정리</h2>
+          <div class="row">
+            <button class="primary" id="resume">▶ 계속하기</button>
+            <button id="quit">🏠 로비로 나가기</button>
+          </div>
         </div>
-        <div class="card-grid" id="choices"></div>
+        <div id="categorizedAbilities"></div>
       </div>
-
-      <canvas id="arena" width="960" height="540"></canvas>
-      <canvas id="minimap" width="130" height="95"></canvas>
-
-      <div id="pausebox" class="panel hide" style="position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#08121bee;z-index:30">
-        <h2>일시정지</h2>
-        <button class="primary" id="resume">계속하기</button>
-        <button id="quit">로비로 나가기</button>
-      </div>
-
-      <div id="bossbox" class="hide" style="position:absolute;bottom:10px;left:15%;width:70%;background:rgba(18,8,16,.88);border:1px solid #ff526b;padding:8px 12px;border-radius:10px">
-        <div style="display:flex;justify-content:space-between">
-          <b id="bossTitle" style="color:#ff8c9c">BOSS</b>
-          <span id="bosstime" style="color:#ffd452;font-weight:800"></span>
-        </div>
-        <div class="bar"><i id="bossbar" style="background:#ff526b;width:100%"></i></div>
-      </div>
-    </div>
-
-    <div class="hud">
-      <div class="stat" style="flex:1"><small>PLAYER HP <span id="hptext">100 / 100</span></small><div class="bar"><i id="hpbar" style="width:100%"></i></div></div>
-      <div class="stat">🔫 공격력 <b id="damage">10</b></div>
-      <div class="stat">🛡️ 방어 <b id="armorTxt">0</b></div>
-    </div>
-    <div class="panel" style="margin-top:10px;padding:12px">
-      <small>획득한 능력 (<span id="pickedCount">0</span>개)</small>
-      <div id="picked" style="margin-top:5px;font-size:13px;color:#bfe3dc">아직 획득한 능력이 없습니다.</div>
     </div>
   </section>
 
   <!-- 7. 게임 종료 / 클리어 화면 -->
-  <section id="over" class="panel screen hide">
-    <div style="font-size:52px" id="overicon">☠</div>
-    <h2 id="overtitle" style="font-size:38px;color:#ff657a;margin:0">GAME OVER</h2>
-    <p id="reason" class="muted" style="margin:0"></p>
-    <div id="unlockBanner" class="hide" style="background:#163832;border:1px solid #62edc8;color:#62edc8;padding:10px 20px;border-radius:10px;font-weight:900;font-size:18px"></div>
-    <div class="panel" style="width:min(100%,420px);display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div><small>도달 라운드</small><h2 id="endround" style="margin:4px 0">1</h2></div>
-      <div><small>처치 몬스터</small><h2 id="endkills" style="margin:4px 0">0</h2></div>
-      <div><small>획득 EXP / 레벨</small><h3 id="endexp" style="margin:4px 0;color:#62edc8">+0 EXP</h3></div>
-      <div><small>획득 보상</small><h3 id="endreward" style="margin:4px 0;color:#ffd452">+0 J</h3></div>
+  <section id="over" class="screen hide">
+    <div class="bg-stars"></div>
+    <div style="font-size:56px;z-index:2" id="overicon">☠</div>
+    <h2 id="overtitle" style="font-size:42px;color:#ff657a;margin:0;z-index:2">GAME OVER</h2>
+    <p id="reason" style="color:#b8d8e8;margin:0;z-index:2"></p>
+    <div id="unlockBanner" class="hide" style="background:rgba(56,189,248,.18);border:1px solid #68d8ff;color:#7ce0ff;padding:12px 24px;border-radius:12px;font-weight:900;font-size:19px;z-index:2"></div>
+    <div class="glass-box" style="width:min(92%,460px);display:grid;grid-template-columns:1fr 1fr;gap:14px;z-index:2">
+      <div><small style="color:#8bb0c4">도달 라운드</small><h2 id="endround" style="margin:4px 0">1</h2></div>
+      <div><small style="color:#8bb0c4">처치 바이러스</small><h2 id="endkills" style="margin:4px 0">0</h2></div>
+      <div><small style="color:#8bb0c4">획득 EXP / 레벨</small><h3 id="endexp" style="margin:4px 0;color:#68d8ff">+0 EXP</h3></div>
+      <div><small style="color:#8bb0c4">획득 보상</small><h3 id="endreward" style="margin:4px 0;color:#fde047">+0 J</h3></div>
     </div>
-    <div class="row">
+    <div class="row" style="z-index:2">
       <button id="retry" class="primary">↻ 다시 도전</button>
       <button id="btnOverLobby">🏠 로비로 이동</button>
     </div>
@@ -257,10 +291,10 @@ canvas{display:block;width:100%;height:auto;background:#0e161d;touch-action:none
 <div id="modalItems" class="modal-bg hide">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <h2 style="margin:0">🎒 보유 아이템 & 스킨</h2>
-      <button onclick="closeModals()" style="padding:6px 12px">✕</button>
+      <h2 style="margin:0;color:#7ce0ff">🎒 보유 고양이 스킨</h2>
+      <button onclick="closeModals()" style="padding:6px 14px">✕</button>
     </div>
-    <p class="muted" style="font-size:13px">상점에서 구매한 캐릭터 스킨과 장비를 장착할 수 있습니다.</p>
+    <p style="color:#9cc2d6;font-size:13px">상점에서 구매한 고양이 외형과 고유 효과를 장착할 수 있습니다.</p>
     <div id="itemList"></div>
   </div>
 </div>
@@ -269,14 +303,14 @@ canvas{display:block;width:100%;height:auto;background:#0e161d;touch-action:none
 <div id="modalShop" class="modal-bg hide">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h2 style="margin:0">🏪 상점</h2>
+      <h2 style="margin:0;color:#7ce0ff">🏪 상점</h2>
       <div class="row">
-        <span class="coin-box" style="padding:5px 10px;font-size:13px">🟡 J: <b id="shopJ">0</b></span>
-        <span class="coin-box" style="padding:5px 10px;font-size:13px">💎 P: <b id="shopP">0</b></span>
-        <button onclick="closeModals()" style="padding:6px 12px">✕</button>
+        <span class="coin-pill" style="padding:6px 12px;font-size:14px">🟡 J: <b id="shopJ" style="color:#fde047">0</b></span>
+        <span class="coin-pill" style="padding:6px 12px;font-size:14px">💎 P: <b id="shopP" style="color:#68d8ff">0</b></span>
+        <button onclick="closeModals()" style="padding:6px 14px">✕</button>
       </div>
     </div>
-    <p class="muted" style="font-size:13px">레벨업 포인트(<b>P</b>)로 영구 스탯을 강화하고, 클리어 화폐(<b>J</b>)로 특수 스킨을 구매하세요!</p>
+    <p style="color:#9cc2d6;font-size:13px">레벨업 포인트(<b>P</b>)로 영구 스탯을 강화하고, 클리어 화폐(<b>J</b>)로 특수 고양이 스킨을 구매하세요!</p>
     <div id="shopList"></div>
   </div>
 </div>
@@ -286,9 +320,9 @@ canvas{display:block;width:100%;height:auto;background:#0e161d;touch-action:none
 <script>
 (()=>{
 /* =========================================================
-   1. Firebase Realtime Database 연동 설정 (싱가포르 서버)
+   1. Firebase Realtime Database 연동 (싱가포르 서버)
    ========================================================= */
-const DB_URL = "https://cat-s-adventure-6140a-default-rtdb.asia-southeast1.firebasedatabase.app/";
+const DB_URL = "https://cat-s-adventure-6140a-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 const $ = id => document.getElementById(id);
 const sections = ['home','setting','auth','lobby','difficulty','game','over'];
@@ -302,12 +336,10 @@ function toast(msg){
   t._tid = setTimeout(()=> t.classList.remove('show'), 2600);
 }
 
-// 키보드 경로 안전 변환 (Firebase 금지 문자 . # $ [ ] / 제거)
 function safeKey(str){
   return encodeURIComponent(str.trim()).replace(/\./g, '%2E');
 }
 
-// 기본 유저 데이터 템플릿
 function defaultUserData(id, pw){
   return {
     id, pw,
@@ -326,15 +358,13 @@ let currentUser = null;
 
 async function dbGetUser(id){
   const res = await fetch(`${DB_URL}/users/${safeKey(id)}.json`);
-  if(!res.ok){
-    throw new Error(`HTTP ${res.status}`);
-  }
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
   return await res.json();
 }
 
 async function dbSaveUser(){
   if(!currentUser) return;
-  $('cloudStatus').textContent = '☁ 저장 중...';
+  $('cloudStatus').textContent = '☁ 클라우드 저장 중...';
   try {
     const res = await fetch(`${DB_URL}/users/${safeKey(currentUser.id)}.json`, {
       method: 'PUT',
@@ -349,7 +379,199 @@ async function dbSaveUser(){
 }
 
 /* =========================================================
-   2. Web Audio 효과음 시스템
+   2. 빛나는 푸른 고양이 달리기 애니메이터 (첨부 이미지 기반)
+   ========================================================= */
+function drawGlowingCat(ctx, x, y, scale, facing, runPhase, isMoving, palette){
+  const pal = palette || { top:'#1d78f2', mid:'#6ec8ff', belly:'#f4fbff', eye:'#092b66', glow:'#47c8ff' };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing * scale, scale);
+
+  // 달리기 바운스 및 몸 기울기
+  const bounce = isMoving ? Math.abs(Math.sin(runPhase * 2)) * -5 : Math.sin(runPhase) * -1.5;
+  const stretch = isMoving ? Math.cos(runPhase * 2) * 2.5 : 0;
+
+  // 달릴 때 뒤쪽 속도선 & 반짝이 잔상
+  if(isMoving){
+    ctx.strokeStyle = 'rgba(130, 215, 255, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    const lineOff = (runPhase * 15) % 12;
+    ctx.beginPath(); ctx.moveTo(-26 - lineOff, 10); ctx.lineTo(-38 - lineOff, 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-22 - lineOff, 15); ctx.lineTo(-32 - lineOff, 15); ctx.stroke();
+
+    // 4각 반짝이 별
+    const spX = -24 - Math.sin(runPhase)*6;
+    const spY = -12 + Math.cos(runPhase*1.5)*5;
+    drawStarSparkle(ctx, spX, spY, 4, '#7dd3fc');
+    drawStarSparkle(ctx, -16, 14, 3, '#bae6fd');
+  }
+
+  ctx.translate(0, bounce);
+
+  // 1. S자로 흔들리는 빛나는 꼬리
+  const tailWag = isMoving ? Math.sin(runPhase * 2) * 0.35 : Math.sin(runPhase) * 0.15;
+  ctx.save();
+  ctx.translate(-14, 2);
+  ctx.rotate(tailWag);
+  ctx.shadowColor = pal.glow;
+  ctx.shadowBlur = 12;
+  ctx.strokeStyle = pal.top;
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-14, -2, -22, -16, -12, -22);
+  ctx.stroke();
+  // 꼬리 하이라이트
+  ctx.strokeStyle = pal.belly;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-2, -1);
+  ctx.bezierCurveTo(-13, -3, -20, -15, -12, -21);
+  ctx.stroke();
+  ctx.restore();
+
+  // 2. 뒤쪽 다리 (달리기 교차 모션)
+  const legSwing1 = isMoving ? Math.sin(runPhase * 2) * 0.75 : 0;
+  const legSwing2 = isMoving ? -Math.sin(runPhase * 2) * 0.75 : 0;
+  drawCatLeg(ctx, -10 - stretch*0.4, 9, legSwing2, pal, true);
+  drawCatLeg(ctx, 8 + stretch*0.4, 9, legSwing1, pal, true);
+
+  // 3. 몸통 (유선형 고양이 체형 + 그라데이션)
+  ctx.shadowColor = pal.glow;
+  ctx.shadowBlur = 14;
+  const bodyGrad = ctx.createLinearGradient(0, -6, 0, 14);
+  bodyGrad.addColorStop(0, pal.top);
+  bodyGrad.addColorStop(0.55, pal.mid);
+  bodyGrad.addColorStop(1, pal.belly);
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 16 + stretch, 10 - stretch*0.25, isMoving ? -0.08 : 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = pal.top;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // 가슴 솜털 포인트
+  ctx.fillStyle = pal.mid;
+  ctx.beginPath();
+  ctx.moveTo(11, 5); ctx.lineTo(16, 8); ctx.lineTo(12, 11); ctx.closePath();
+  ctx.fill();
+
+  // 4. 앞쪽 다리 (달리기 교차 모션)
+  drawCatLeg(ctx, -9 - stretch*0.4, 10, legSwing1, pal, false);
+  drawCatLeg(ctx, 9 + stretch*0.4, 10, legSwing2, pal, false);
+
+  // 5. 고양이 머리 (둥글고 큰 귀여운 비율)
+  const hx = 12 + stretch * 0.6;
+  const hy = -6;
+  const headGrad = ctx.createLinearGradient(hx, hy - 14, hx, hy + 12);
+  headGrad.addColorStop(0, pal.top);
+  headGrad.addColorStop(0.65, pal.mid);
+  headGrad.addColorStop(1, pal.belly);
+
+  // 왼쪽(뒤쪽) 귀
+  drawCatEar(ctx, hx - 4, hy - 9, -0.22, pal);
+
+  // 얼굴 본체
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.ellipse(hx, hy, 14, 12.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = pal.top;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // 오른쪽(앞쪽) 귀
+  drawCatEar(ctx, hx + 5, hy - 8, 0.25, pal);
+
+  // 이마 중앙의 빛나는 흰색 줄무늬 (스프라이트 시그니처)
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(hx + 2, hy - 11);
+  ctx.quadraticCurveTo(hx + 5, hy - 5, hx + 5, hy + 1);
+  ctx.stroke();
+
+  // 크고 맑은 세로 타원형 눈 (앞쪽 눈 + 살짝 보이는 반대쪽 눈)
+  drawCatEye(ctx, hx + 8, hy + 1, 2.5, 4.3, pal.eye);
+  drawCatEye(ctx, hx + 1, hy + 1.5, 2.0, 3.8, pal.eye);
+
+  // 볼 옆 작은 수염 2가닥
+  ctx.strokeStyle = pal.top;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(hx + 3, hy + 5); ctx.lineTo(hx - 1, hy + 4);
+  ctx.moveTo(hx + 3, hy + 7); ctx.lineTo(hx - 1, hy + 7.5);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawCatEar(ctx, x, y, rot, pal){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.fillStyle = pal.top;
+  ctx.beginPath();
+  ctx.moveTo(-6, 4);
+  ctx.quadraticCurveTo(-2, -10, 0, -11);
+  ctx.quadraticCurveTo(3, -10, 6, 4);
+  ctx.closePath();
+  ctx.fill();
+  // 귀 안쪽 밝은 빛
+  ctx.fillStyle = '#d8f3ff';
+  ctx.beginPath();
+  ctx.moveTo(-3, 2);
+  ctx.lineTo(0, -7);
+  ctx.lineTo(3, 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCatLeg(ctx, x, y, angle, pal, isBack){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = isBack ? pal.mid : pal.belly;
+  ctx.strokeStyle = pal.top;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(-3, -1, 6, 10, 3);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCatEye(ctx, x, y, rx, ry, eyeColor){
+  ctx.fillStyle = eyeColor;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 눈동자 하이라이트
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(x - rx*0.25, y - ry*0.35, rx*0.42, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawStarSparkle(ctx, x, y, r, color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.quadraticCurveTo(x, y, x, y + r);
+  ctx.quadraticCurveTo(x, y, x - r, y);
+  ctx.quadraticCurveTo(x, y, x, y - r);
+  ctx.fill();
+}
+
+/* =========================================================
+   3. 효과음 & 스킨 / 상점 데이터
    ========================================================= */
 let audioCtx = null;
 function playTone(freq, type='sine', dur=0.08, gainVal=0.12){
@@ -367,14 +589,11 @@ function playTone(freq, type='sine', dur=0.08, gainVal=0.12){
   osc.start(); osc.stop(audioCtx.currentTime + dur);
 }
 
-/* =========================================================
-   3. 스킨 & 상점 데이터
-   ========================================================= */
 const SKINS = {
-  blue:   { name:'기본 블루 스퀘어', color:'#268cff', border:'#b7e5ff', price:0,   desc:'기본 지급 전투 슈트 (보너스 없음)', bonus:{} },
-  emerald:{ name:'에메랄드 가디언',   color:'#2ce6a8', border:'#c4ffeb', price:100, desc:'최대 체력 +30, 재생 +0.5/초', bonus:{ maxHp:30, regen:0.5 } },
-  crimson:{ name:'크림슨 스트라이커', color:'#ff4757', border:'#ffc2c7', price:250, desc:'기본 공격력 +5, 이동속도 +10%', bonus:{ dmg:5, spdMult:1.1 } },
-  gold:   { name:'황금 황제 스퀘어',  color:'#ffc83b', border:'#fff2b2', price:500, desc:'공격력 +10, 최대 체력 +60, EXP +20%', bonus:{ dmg:10, maxHp:60, expMult:1.2 } }
+  blue:   { name:'스타라이트 블루 캣', price:0,   desc:'기본 빛나는 푸른 고양이 (균형 잡힌 능력치)', bonus:{}, pal:{ top:'#1d78f2', mid:'#6ec8ff', belly:'#f4fbff', eye:'#092b66', glow:'#47c8ff' } },
+  emerald:{ name:'포레스트 민트 캣',   price:100, desc:'최대 체력 +35, 초당 체력 재생 +0.6', bonus:{ maxHp:35, regen:0.6 }, pal:{ top:'#0d9488', mid:'#5eead4', belly:'#f0fdfa', eye:'#064e3b', glow:'#2dd4bf' } },
+  crimson:{ name:'루비 플레임 캣',     price:250, desc:'기본 공격력 +5, 이동속도 +10%', bonus:{ dmg:5, spdMult:1.1 }, pal:{ top:'#e11d48', mid:'#fda4af', belly:'#fff1f2', eye:'#4c0519', glow:'#fb7185' } },
+  gold:   { name:'셀레스티얼 골드 캣', price:500, desc:'공격력 +10, 체력 +60, EXP 획득 +25%', bonus:{ dmg:10, maxHp:60, expMult:1.25 }, pal:{ top:'#d97706', mid:'#fcd34d', belly:'#fffbeb', eye:'#451a03', glow:'#fbbf24' } }
 };
 
 const SHOP_UPGRADES = [
@@ -385,20 +604,20 @@ const SHOP_UPGRADES = [
 ];
 
 /* =========================================================
-   4. 등급별 30종씩 총 120종 능력 생성 (중복 불가)
+   4. 등급별 30종씩 총 120종 능력 생성 (밸런스 조정 포함)
    ========================================================= */
 const ABILITY_POOL = [];
 const TIER_CONFIG = [
   { tier:'일반', mult:1,   labels:['기초','표준','훈련된','견고한','정비된','민첩한'] },
-  { tier:'레어', mult:2.1, labels:['숙련된','정예','강화된','특수','전술적','고출력'] },
-  { tier:'에픽', mult:3.8, labels:['초월적','폭주하는','신비한','절대','극한의','마력의'] },
-  { tier:'전설', mult:6.5, labels:['신화 속','창세의','불멸의','궁극의','천상의','제왕의'] }
+  { tier:'레어', mult:2.0, labels:['숙련된','정예','강화된','특수','전술적','고출력'] },
+  { tier:'에픽', mult:3.4, labels:['초월적','폭주하는','신비한','절대','극한의','마력의'] },
+  { tier:'전설', mult:5.5, labels:['신화 속','창세의','불멸의','궁극의','천상의','제왕의'] }
 ];
 const STAT_ARCHETYPES = [
   { title:'화력 증폭',   desc:v=>`공격력 +${v}`, fn:(s,m)=>{ s.damage += Math.round(3*m); }, val:m=>Math.round(3*m) },
-  { title:'속사 훈련',   desc:v=>`발사 속도 +${v}%`, fn:(s,m)=>{ s.rate *= Math.max(0.4, 1 - 0.08*m); }, val:m=>Math.round(8*m) },
-  { title:'생명력 강화', desc:v=>`최대 체력 +${v} 및 회복`, fn:(s,m)=>{ const a=Math.round(22*m); s.max+=a; s.hp=Math.min(s.max,s.hp+a); }, val:m=>Math.round(22*m) },
-  { title:'기동력 향상', desc:v=>`이동 속도 +${v}%`, fn:(s,m)=>{ s.speed *= (1 + 0.07*m); }, val:m=>Math.round(7*m) },
+  { title:'속사 훈련',   desc:v=>`발사 속도 +${v}%`, fn:(s,m)=>{ s.rate *= Math.max(0.42, 1 - 0.07*m); }, val:m=>Math.round(7*m) },
+  { title:'생명력 강화', desc:v=>`최대 체력 +${v} 및 회복`, fn:(s,m)=>{ const a=Math.round(25*m); s.max+=a; s.hp=Math.min(s.max,s.hp+a); }, val:m=>Math.round(25*m) },
+  { title:'기동력 향상', desc:v=>`이동 속도 +${v}%`, fn:(s,m)=>{ s.speed *= (1 + 0.06*m); }, val:m=>Math.round(6*m) },
   { title:'장갑 보강',   desc:v=>`접촉 피해 방어 +${v}`, fn:(s,m)=>{ s.armor += Math.max(1, Math.round(1.5*m)); }, val:m=>Math.max(1, Math.round(1.5*m)) },
   { title:'탄속 가속',   desc:v=>`탄환 속도 +${v}%`, fn:(s,m)=>{ s.bspeed *= (1 + 0.12*m); }, val:m=>Math.round(12*m) },
   { title:'거대 탄환',   desc:v=>`탄환 크기 +${v} 및 공격력 +${Math.round(v/2)}`, fn:(s,m)=>{ s.bsize += Math.max(1,Math.round(1.2*m)); s.damage += Math.max(1,Math.round(0.6*m)); }, val:m=>Math.max(1,Math.round(1.2*m)) },
@@ -406,14 +625,15 @@ const STAT_ARCHETYPES = [
   { title:'관통 사격',   desc:v=>`탄환 관통 횟수 +${v}`, fn:(s,m)=>{ s.pierce += Math.max(1, Math.floor(0.7*m)); }, val:m=>Math.max(1, Math.floor(0.7*m)) },
   { title:'고폭탄 탑재', desc:v=>`적중 시 폭발 반경 +${v}`, fn:(s,m)=>{ s.blast += Math.round(18*m); }, val:m=>Math.round(18*m) },
   { title:'피해 저항',   desc:v=>`받는 모든 피해 ${v}% 감소`, fn:(s,m)=>{ s.reduce = Math.min(0.75, s.reduce + 0.05*m); }, val:m=>Math.round(5*m) },
-  { title:'전투 학살자', desc:v=>`적 처치 시 공격력 +${v} 영구 누적`, fn:(s,m)=>{ s.killDmg += +(0.15*m).toFixed(2); }, val:m=>(0.15*m).toFixed(2) },
-  { title:'흡혈 본능',   desc:v=>`적 처치 시 체력 +${v} 회복`, fn:(s,m)=>{ s.vamp += +(0.6*m).toFixed(1); }, val:m=>(0.6*m).toFixed(1) },
-  { title:'응급 수혈',   desc:v=>`즉시 체력 ${v}% 회복 및 최대체력 +10`, fn:(s,m)=>{ s.max+=10; s.hp=Math.min(s.max, s.hp + s.max*(0.15*m)); }, val:m=>Math.min(100,Math.round(15*m)) },
-  { title:'멀티 샷',     desc:v=>`동시 발사 탄환 +${v}발`, fn:(s,m)=>{ s.shots += (m>=3.5 ? 2 : 1); }, val:m=>(m>=3.5 ? 2 : 1) },
+  // 후반 공격력 폭주 방지를 위해 처치당 공격력 증가 수치를 적절히 밸런싱
+  { title:'전투 학살자', desc:v=>`적 처치 시 공격력 +${v} 누적`, fn:(s,m)=>{ s.killDmg += +(0.03*m).toFixed(2); }, val:m=>(0.03*m).toFixed(2) },
+  { title:'흡혈 본능',   desc:v=>`적 처치 시 체력 +${v} 회복`, fn:(s,m)=>{ s.vamp += +(0.5*m).toFixed(1); }, val:m=>(0.5*m).toFixed(1) },
+  { title:'응급 수혈',   desc:v=>`즉시 체력 ${v}% 회복 및 최대체력 +12`, fn:(s,m)=>{ s.max+=12; s.hp=Math.min(s.max, s.hp + s.max*(0.15*m)); }, val:m=>Math.min(100,Math.round(15*m)) },
+  { title:'멀티 샷',     desc:v=>`동시 발사 탄환 +${v}발`, fn:(s,m)=>{ s.shots += (m>=3.4 ? 2 : 1); }, val:m=>(m>=3.4 ? 2 : 1) },
   { title:'유도 장치',   desc:v=>`유도 탄환 추적력 +${v}`, fn:(s,m)=>{ s.home += Math.ceil(m); }, val:m=>Math.ceil(m) },
   { title:'치명타 사격', desc:v=>`치명타 확률 +${v}% (2배 피해)`, fn:(s,m)=>{ s.crit = Math.min(0.85, s.crit + 0.06*m); }, val:m=>Math.round(6*m) },
   { title:'경험치 부스트',desc:v=>`획득 경험치(EXP) +${v}%`, fn:(s,m)=>{ s.expMult += 0.1*m; }, val:m=>Math.round(10*m) },
-  { title:'보스 슬레이어',desc:v=>`보스 대상 추가 피해 +${v}%`, fn:(s,m)=>{ s.bossMult += 0.12*m; }, val:m=>Math.round(12*m) },
+  { title:'보스 슬레이어',desc:v=>`보스 대상 추가 피해 +${v}%`, fn:(s,m)=>{ s.bossMult += 0.14*m; }, val:m=>Math.round(14*m) },
   { title:'광역 충격파', desc:v=>`피격 시 주변 적에게 ${v} 반사 피해`, fn:(s,m)=>{ s.thorns += Math.round(15*m); }, val:m=>Math.round(15*m) },
   { title:'전술 재장전', desc:v=>`공격력 +${v} & 발사속도 +5%`, fn:(s,m)=>{ s.damage+=Math.round(2*m); s.rate*=0.95; }, val:m=>Math.round(2*m) },
   { title:'중장갑 슈트', desc:v=>`최대 체력 +${v*10} & 방어 +1`, fn:(s,m)=>{ const h=Math.round(15*m); s.max+=h; s.hp+=h; s.armor+=1; }, val:m=>Math.round(1.5*m) },
@@ -427,7 +647,6 @@ const STAT_ARCHETYPES = [
   { title:'완벽한 조화', desc:v=>`모든 주요 능력치 +${v}% 상승`, fn:(s,m)=>{ const r=1+0.03*m; s.damage*=r; s.speed*=r; s.max=Math.round(s.max*r); s.hp=Math.min(s.max,Math.round(s.hp*r)); }, val:m=>Math.round(3*m) }
 ];
 
-// 등급당 정확히 30개씩 총 120개 생성
 TIER_CONFIG.forEach(tc => {
   STAT_ARCHETYPES.forEach((arch, idx) => {
     const prefix = tc.labels[idx % tc.labels.length];
@@ -439,7 +658,30 @@ TIER_CONFIG.forEach(tc => {
 });
 
 /* =========================================================
-   5. UI 이벤트 및 계정 / 로비 / 상점 / 아이템 관리
+   5. 타이틀 & 로비 고양이 미리보기 애니메이션 루프
+   ========================================================= */
+let previewPhase = 0;
+function animatePreviewCats(){
+  previewPhase += 0.08;
+  // 타이틀 고양이
+  if(!$('home').classList.contains('hide')){
+    const tc = $('titleCatCanvas'), tctx = tc.getContext('2d');
+    tctx.clearRect(0, 0, tc.width, tc.height);
+    drawGlowingCat(tctx, 82, 68, 2.2, 1, previewPhase, true, SKINS.blue.pal);
+  }
+  // 로비 고양이
+  if(!$('lobby').classList.contains('hide') && currentUser){
+    const lc = $('lobbyCatCanvas'), lctx = lc.getContext('2d');
+    lctx.clearRect(0, 0, lc.width, lc.height);
+    const sk = SKINS[currentUser.equippedSkin] || SKINS.blue;
+    drawGlowingCat(lctx, 92, 78, 2.5, 1, previewPhase, true, sk.pal);
+  }
+  requestAnimationFrame(animatePreviewCats);
+}
+requestAnimationFrame(animatePreviewCats);
+
+/* =========================================================
+   6. UI 이벤트, 로그인, 로비, 상점, 아이템 관리
    ========================================================= */
 let binds = { 위:'w', 아래:'s', 왼쪽:'a', 오른쪽:'d' };
 let waitingKey = null;
@@ -466,7 +708,6 @@ $('btnSettingBack').onclick = () => {
 };
 $('vol').oninput = e => { $('voltxt').textContent = e.target.value + '%'; };
 
-// 로그인 / 자동 계정 생성 처리
 $('btnAuthSubmit').onclick = async () => {
   const id = $('inpId').value.trim();
   const pw = $('inpPw').value.trim();
@@ -475,7 +716,7 @@ $('btnAuthSubmit').onclick = async () => {
     return;
   }
   $('btnAuthSubmit').disabled = true;
-  $('authMsg').style.color = '#7deacb';
+  $('authMsg').style.color = '#7ce0ff';
   $('authMsg').textContent = '싱가포르 Firebase 서버에서 계정 확인 중...';
   try {
     const existing = await dbGetUser(id);
@@ -498,12 +739,11 @@ $('btnAuthSubmit').onclick = async () => {
     $('vol').value = currentUser.vol ?? 50;
     $('voltxt').textContent = $('vol').value + '%';
     renderKeyButtons();
-    $('userLabel').textContent = `접속 중: ${currentUser.id} (LV.${currentUser.lv})`;
     refreshLobby();
     show('lobby');
   } catch(err) {
     $('authMsg').style.color = '#ff8596';
-    $('authMsg').textContent = `연결 실패 (${err.message}) - 규칙(.read/.write: true) 게시 여부를 확인해 주세요.`;
+    $('authMsg').textContent = `연결 실패 (${err.message}) - Firebase 규칙 게시 여부를 확인하세요.`;
   }
   $('btnAuthSubmit').disabled = false;
 };
@@ -512,7 +752,6 @@ $('btnAuthBack').onclick = () => show('home');
 $('btnLogout').onclick = () => {
   currentUser = null;
   $('inpPw').value = '';
-  $('userLabel').textContent = '비로그인 상태';
   $('cloudStatus').textContent = '☁ Firebase SG 서버 대기 중';
   show('home');
 };
@@ -528,26 +767,21 @@ function refreshLobby(){
   $('lobbyJ').textContent = currentUser.j.toLocaleString();
   $('lobbyP').textContent = currentUser.p.toLocaleString();
   $('lobbyName').textContent = currentUser.id;
-  $('userLabel').textContent = `접속 중: ${currentUser.id} (LV.${currentUser.lv})`;
 
   const sk = SKINS[currentUser.equippedSkin] || SKINS.blue;
-  $('lobbyChar').style.background = sk.color;
-  $('lobbyChar').style.borderColor = sk.border;
-  $('lobbyChar').style.boxShadow = `0 0 24px ${sk.color}`;
   $('lobbySkinName').textContent = sk.name;
 
-  // 난이도 해금 버튼 갱신
   const nBtn = $('diffNormal'), hBtn = $('diffHard');
   if(currentUser.unlocked.normal){
     nBtn.disabled = false;
-    nBtn.innerHTML = '🟡<b>보통</b><small>UNLOCKED</small>';
+    nBtn.innerHTML = '🟡<b>보통</b><small>일반 85% · 희귀 13% · 엘리트 2%</small>';
   } else {
     nBtn.disabled = true;
     nBtn.innerHTML = '🟡<b>보통</b><small>🔒 쉬움 클리어 필요</small>';
   }
   if(currentUser.unlocked.hard){
     hBtn.disabled = false;
-    hBtn.innerHTML = '🔴<b>어려움</b><small>UNLOCKED</small>';
+    hBtn.innerHTML = '🔴<b>어려움</b><small>일반 80% · 희귀 15% · 엘리트 4.5% · 특급 0.5%</small>';
   } else {
     hBtn.disabled = true;
     hBtn.innerHTML = '🔴<b>어려움</b><small>🔒 보통 클리어 필요</small>';
@@ -557,7 +791,6 @@ function refreshLobby(){
 $('btnLobbyPlay').onclick = () => { refreshLobby(); show('difficulty'); };
 $('btnDiffBack').onclick = () => { refreshLobby(); show('lobby'); };
 
-// 아이템 & 상점 모달
 window.closeModals = () => {
   $('modalItems').classList.add('hide');
   $('modalShop').classList.add('hide');
@@ -578,8 +811,8 @@ function renderItemsModal(){
     div.className = 'shop-item';
     div.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:32px;height:32px;border-radius:6px;background:${sk.color};border:3px solid ${sk.border}"></div>
-        <div><b>${sk.name}</b><br><small>${sk.desc}</small></div>
+        <div style="width:32px;height:32px;border-radius:50%;background:${sk.pal.top};border:3px solid ${sk.pal.mid}"></div>
+        <div><b>${sk.name}</b><br><small style="color:#9cc2d6">${sk.desc}</small></div>
       </div>
       <div>
         ${equipped ? '<button disabled>장착 중</button>' :
@@ -608,7 +841,7 @@ function renderShopModal(){
   $('shopJ').textContent = currentUser.j.toLocaleString();
   $('shopP').textContent = currentUser.p.toLocaleString();
   const list = $('shopList');
-  list.innerHTML = '<h4 style="margin:6px 0;color:#62edc8">💎 포인트(P) 영구 능력치 강화</h4>';
+  list.innerHTML = '<h4 style="margin:6px 0;color:#68d8ff">💎 포인트(P) 영구 능력치 강화</h4>';
 
   SHOP_UPGRADES.forEach(u => {
     const lv = currentUser.upgrades[u.key] || 0;
@@ -616,7 +849,7 @@ function renderShopModal(){
     const div = document.createElement('div');
     div.className = 'shop-item';
     div.innerHTML = `
-      <div><b>${u.name} <span style="color:#62edc8">(Lv.${lv}/${u.max})</span></b><br><small>${u.desc}</small></div>
+      <div><b>${u.name} <span style="color:#68d8ff">(Lv.${lv}/${u.max})</span></b><br><small style="color:#9cc2d6">${u.desc}</small></div>
       <button class="primary" ${isMax || currentUser.p < u.cost ? 'disabled' : ''} onclick="buyStat('${u.key}')">
         ${isMax ? 'MAX' : `💎 ${u.cost} P 구매`}
       </button>
@@ -625,8 +858,8 @@ function renderShopModal(){
   });
 
   const h4 = document.createElement('h4');
-  h4.style.cssText = 'margin:16px 0 6px;color:#ffd452';
-  h4.textContent = '🟡 클리어 화폐(J) 특수 스킨 상점';
+  h4.style.cssText = 'margin:16px 0 6px;color:#fde047';
+  h4.textContent = '🟡 클리어 화폐(J) 고양이 스킨 상점';
   list.appendChild(h4);
 
   Object.entries(SKINS).forEach(([key, sk]) => {
@@ -636,8 +869,8 @@ function renderShopModal(){
     div.className = 'shop-item';
     div.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:30px;height:30px;border-radius:6px;background:${sk.color};border:3px solid ${sk.border}"></div>
-        <div><b>${sk.name}</b><br><small>${sk.desc}</small></div>
+        <div style="width:30px;height:30px;border-radius:50%;background:${sk.pal.top};border:3px solid ${sk.pal.mid}"></div>
+        <div><b>${sk.name}</b><br><small style="color:#9cc2d6">${sk.desc}</small></div>
       </div>
       <button class="primary" ${owned || currentUser.j < sk.price ? 'disabled' : ''} onclick="buySkin('${key}')">
         ${owned ? '보유 중' : `🟡 ${sk.price} J 구매`}
@@ -673,10 +906,16 @@ window.buySkin = async (key) => {
 };
 
 /* =========================================================
-   6. 인게임 엔진 (논스톱 상단 능력 선택, 5라/10라/50라 보스)
+   7. 인게임 엔진 (PC 풀스크린, 유도탄 수정, 몬스터 레벨/희귀도/특수능력)
    ========================================================= */
 const canvas = $('arena'), g = canvas.getContext('2d');
-const mini = $('minimap'), mg = mini.getContext('2d');
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
 
 let down = {};
 window.addEventListener('keydown', e => {
@@ -699,22 +938,8 @@ window.addEventListener('keyup', e => {
   if(dir) down[dir] = false;
 });
 
-// 모바일 터치 조이스틱 지원
-let touchOrigin = null, touchVec = {x:0, y:0};
-canvas.addEventListener('touchstart', e => {
-  const t = e.touches[0];
-  touchOrigin = { x: t.clientX, y: t.clientY };
-}, {passive:true});
-canvas.addEventListener('touchmove', e => {
-  if(!touchOrigin) return;
-  const t = e.touches[0];
-  const dx = t.clientX - touchOrigin.x, dy = t.clientY - touchOrigin.y;
-  const dist = Math.hypot(dx, dy);
-  if(dist > 8){ touchVec = { x: dx/dist, y: dy/dist }; }
-}, {passive:true});
-canvas.addEventListener('touchend', () => { touchOrigin = null; touchVec = {x:0, y:0}; });
-
-let st, round, kills, enemies, bullets, particles, pickedIds, pickedNames;
+let st, round, kills, enemies, bullets, enemyBullets, particles, pickedIds, pickedByTier;
+let pendingChoicesQueue = [], currentChoices = null;
 let elapsed, roundBudget, spawnedCount, spawnClock, boss, paused, alive = false, raf, lastTime, difficulty = 'easy', runExp = 0;
 
 function initGameStats(){
@@ -724,56 +949,126 @@ function initGameStats(){
 
   const maxHp = 100 + (upg.hp * 15) + (b.maxHp || 0);
   const dmg = 10 + (upg.atk * 2) + (b.dmg || 0);
-  const spd = 230 * (1 + upg.spd * 0.04) * (b.spdMult || 1);
-  const rate = 0.62 * Math.pow(0.97, upg.rate);
+  const spd = 240 * (1 + upg.spd * 0.04) * (b.spdMult || 1);
+  const rate = 0.60 * Math.pow(0.97, upg.rate);
 
   st = {
     x:0, y:0, hp:maxHp, max:maxHp, speed:spd, damage:dmg, rate, shot:0,
-    bspeed:560, bsize:5, pierce:0, shots:0, armor:0, reduce:0,
+    bspeed:580, bsize:5, pierce:0, shots:0, armor:0, reduce:0,
     regen:(b.regen||0), blast:0, blastMult:0.45, home:0,
     killDmg:0, vamp:0, crit:0.05, critDmg:2.0, expMult:(b.expMult||1),
-    bossMult:1.0, thorns:0, revive:0, roundShield:0, shield:0, spread:0.14
+    bossMult:1.0, thorns:0, revive:0, roundShield:0, shield:0, spread:0.14,
+    // 애니메이션 & 상태이상
+    facing: 1, runPhase: 0, isMoving: false,
+    burnTimer: 0, burnTickClock: 0,
+    slowEffects: [] // { time: 3.0, factor: 0.2 } 중첩 가능
   };
   round = 1; kills = 0; runExp = 0;
-  enemies = []; bullets = []; particles = [];
-  pickedIds = new Set(); pickedNames = [];
+  enemies = []; bullets = []; enemyBullets = []; particles = [];
+  pickedIds = new Set();
+  pickedByTier = { '일반':[], '레어':[], '에픽':[], '전설':[] };
+  pendingChoicesQueue = [];
+  currentChoices = null;
   paused = false; down = {};
   $('top-upgrade').classList.remove('show');
-  $('picked').textContent = '아직 획득한 능력이 없습니다.';
-  $('pickedCount').textContent = '0';
+  $('pendingUpgBtn').classList.add('hide');
 }
 
 function getDiffMult(){
-  if(difficulty === 'normal') return { hp: 1.75, spd: 1.2, dmg: 1.4 };
-  if(difficulty === 'hard')   return { hp: 2.8,  spd: 1.38, dmg: 1.9 };
+  if(difficulty === 'normal') return { hp: 1.5, spd: 1.15, dmg: 1.35 };
+  if(difficulty === 'hard')   return { hp: 2.2, spd: 1.3,  dmg: 1.75 };
   return { hp: 1.0, spd: 1.0, dmg: 1.0 };
 }
 
-function spawnEnemy(isBoss = false, isTimedBoss = false, isFinal = false){
+// 몬스터 희귀도 추첨
+function rollEnemyRarity(){
+  const r = Math.random() * 100;
+  if(difficulty === 'easy'){
+    if(r < 90) return '일반';
+    if(r < 99) return '희귀';
+    return '엘리트';
+  } else if(difficulty === 'normal'){
+    if(r < 85) return '일반';
+    if(r < 98) return '희귀';
+    return '엘리트';
+  } else {
+    if(r < 80) return '일반';
+    if(r < 95) return '희귀';
+    if(r < 99.5) return '엘리트';
+    return '특급';
+  }
+}
+
+const RARITY_DATA = {
+  '일반':   { color:'#ffffff', dmgMult:1,  hpMult:1,   spdMult:1.0, sizeMult:1.0 },
+  '희귀':   { color:'#38bdf8', dmgMult:5,  hpMult:5,   spdMult:1.0, sizeMult:1.1 },
+  '엘리트': { color:'#c084fc', dmgMult:10, hpMult:25,  spdMult:1.5, sizeMult:1.25 },
+  '특급':   { color:'#111827', dmgMult:20, hpMult:250, spdMult:2.0, sizeMult:1.5 }
+};
+
+// 몬스터 스폰 (레벨, 희귀도, 특수능력 3종 통합 적용)
+function spawnEnemy(isBoss = false, isFinal = false){
   const dm = getDiffMult();
   const ang = Math.random() * Math.PI * 2;
-  const dist = isBoss ? 420 : (460 + Math.random() * 260);
-  let hp, size, speed;
+  const dist = isBoss ? 440 : (520 + Math.random() * 320);
 
-  if(isFinal){
-    hp = (14000 + round * 250) * dm.hp;
-    size = 54;
-    speed = 68 * dm.spd;
-  } else if(isBoss){
-    hp = (480 + round * 145) * dm.hp;
-    size = isTimedBoss ? 38 : 30;
-    speed = (isTimedBoss ? 64 : 56) * dm.spd;
-  } else {
-    hp = (22 + round * 11) * dm.hp;
-    size = 12 + Math.min(10, Math.floor(round / 4));
-    speed = (52 + round * 2.1) * dm.spd;
+  // 몬스터 레벨 결정: 라운드에 비례하여 상승 (1레벨: x1, 2레벨: x1.2, n레벨: 1.2^(n-1))
+  const minLv = Math.max(1, Math.floor((round - 1) * 0.45) + 1);
+  const maxLv = Math.max(minLv, Math.floor(round * 0.55) + 1);
+  const monLv = isBoss ? Math.max(1, Math.floor(round * 0.6) + 1) : (minLv + Math.floor(Math.random() * (maxLv - minLv + 1)));
+  const lvMult = Math.pow(1.2, monLv - 1);
+
+  // 희귀도 결정 (보스는 최소 엘리트 이상 또는 특급)
+  let rarity = isBoss ? (isFinal ? '특급' : '엘리트') : rollEnemyRarity();
+  const rd = RARITY_DATA[rarity];
+
+  // 특수 몬스터 여부 결정 (쉬움 1%, 보통 5%, 어려움 20% / 특급 등급은 특수 능력 1개 추가 확정)
+  const specChance = difficulty === 'hard' ? 0.20 : difficulty === 'normal' ? 0.05 : 0.01;
+  let specialType = null; // 'fire' | 'lightning' | 'thorns'
+  if(!isBoss && (rarity === '특급' || Math.random() < specChance)){
+    const types = ['fire', 'lightning', 'thorns'];
+    specialType = types[Math.floor(Math.random() * types.length)];
   }
+
+  let baseHp, baseDmg, baseSpd, baseSize;
+  if(isFinal){
+    baseHp = 1800 * dm.hp;
+    baseDmg = 18 * dm.dmg;
+    baseSpd = 68 * dm.spd;
+    baseSize = 46;
+  } else if(isBoss){
+    baseHp = 420 * dm.hp;
+    baseDmg = 12 * dm.dmg;
+    baseSpd = 60 * dm.spd;
+    baseSize = 32;
+  } else {
+    baseHp = 24 * dm.hp;
+    baseDmg = 5 * dm.dmg;
+    baseSpd = 56 * dm.spd;
+    baseSize = 14;
+  }
+
+  const finalHp = Math.round(baseHp * lvMult * rd.hpMult);
+  const finalDmg = baseDmg * lvMult * rd.dmgMult;
+  // 번개 능력 특수 몬스터는 이동속도 1.5배 추가 증가
+  const lightningSpdBonus = (specialType === 'lightning') ? 1.5 : 1.0;
+  const finalSpd = baseSpd * rd.spdMult * lightningSpdBonus;
+  const finalSize = baseSize * rd.sizeMult;
 
   enemies.push({
     x: st.x + Math.cos(ang)*dist,
     y: st.y + Math.sin(ang)*dist,
-    hp, max: hp, size, speed,
-    boss: isBoss, timedBoss: isTimedBoss, finalBoss: isFinal,
+    hp: finalHp, max: finalHp,
+    dmg: finalDmg,
+    speed: finalSpd,
+    size: finalSize,
+    lv: monLv,
+    rarity,
+    special: specialType,
+    lightningGauge: 0,
+    fireAuraTick: 0,
+    boss: isBoss,
+    finalBoss: isFinal,
     hitCd: 0
   });
 }
@@ -792,31 +1087,33 @@ function startRound(){
 
   if(isFinal){
     roundBudget = 0;
-    spawnEnemy(true, true, true);
+    spawnEnemy(true, true);
     const bObj = enemies[enemies.length - 1];
-    boss = { ref: bObj, time: 45, timed: true, label: '👑 FINAL BOSS - OMEGA SQUARE' };
+    boss = { ref: bObj, label: '👑 FINAL BOSS - OMEGA VIRUS [특급]' };
     $('bossbox').classList.remove('hide');
     $('bossTitle').textContent = boss.label;
     playTone(140, 'sawtooth', 0.4, 0.25);
   } else if(isTenBoss){
+    // 10라운드 단위 보스: 보스 혼자만 등장 (타임어택 제거됨)
     roundBudget = 0;
-    spawnEnemy(true, true, false);
+    spawnEnemy(true, false);
     const bObj = enemies[enemies.length - 1];
-    boss = { ref: bObj, time: 30, timed: true, label: `⏱️ TIME-ATTACK BOSS (ROUND ${round})` };
+    boss = { ref: bObj, label: `☣️ MEGA VIRUS BOSS (ROUND ${round})` };
     $('bossbox').classList.remove('hide');
     $('bossTitle').textContent = boss.label;
     playTone(170, 'sawtooth', 0.3, 0.2);
   } else if(isFiveBoss){
-    roundBudget = 12 + Math.floor(round * 1.4);
-    spawnEnemy(true, false, false);
+    roundBudget = 16 + Math.floor(round * 1.6);
+    spawnEnemy(true, false);
     const bObj = enemies[enemies.length - 1];
-    boss = { ref: bObj, time: null, timed: false, label: `🔥 GUARDIAN BOSS (ROUND ${round})` };
+    boss = { ref: bObj, label: `🔥 GUARDIAN VIRUS (ROUND ${round})` };
     $('bossbox').classList.remove('hide');
     $('bossTitle').textContent = boss.label;
     playTone(210, 'triangle', 0.25, 0.18);
   } else {
-    roundBudget = 10 + Math.floor(round * 1.5);
-    const initSpawn = Math.min(roundBudget, 4 + Math.floor(round / 5));
+    // 후반 라운드로 갈수록 몬스터 수가 확실하게 많이 늘어나도록 수량 상향
+    roundBudget = 12 + Math.floor(Math.pow(round, 1.15) * 1.35);
+    const initSpawn = Math.min(roundBudget, 5 + Math.floor(round / 3));
     for(let i=0; i<initSpawn; i++){ spawnEnemy(false); spawnedCount++; }
   }
 }
@@ -826,6 +1123,7 @@ function startGame(mode){
   initGameStats();
   alive = true;
   show('game');
+  resizeCanvas();
   startRound();
   lastTime = performance.now();
   cancelAnimationFrame(raf);
@@ -837,7 +1135,9 @@ $('diffNormal').onclick = () => startGame('normal');
 $('diffHard').onclick = () => startGame('hard');
 $('retry').onclick = () => startGame(difficulty);
 
-// 확률 기반 등급 추첨 (일반 70%, 레어 20%, 에픽 9%, 전설 1%)
+/* =========================================================
+   8. 능력 선택 & 대기열 (닫기/미선택 시 상단 화살표 복구)
+   ========================================================= */
 function rollTier(){
   const r = Math.random() * 100;
   if(r < 70) return '일반';
@@ -846,10 +1146,9 @@ function rollTier(){
   return '전설';
 }
 
-// 상단에서 내려오는 논스톱 3지선다 능력 창 (중복 불가)
-function showTopAbilityChoices(){
+function generateThreeChoices(){
   const avail = ABILITY_POOL.filter(a => !pickedIds.has(a.id));
-  if(avail.length === 0) return;
+  if(avail.length === 0) return null;
 
   const chosen = [];
   const usedInRoll = new Set();
@@ -857,30 +1156,59 @@ function showTopAbilityChoices(){
   for(let i=0; i<3; i++){
     let tier = rollTier();
     let candidates = avail.filter(a => a.tier === tier && !usedInRoll.has(a.id));
-    if(candidates.length === 0){
-      candidates = avail.filter(a => !usedInRoll.has(a.id));
-    }
+    if(candidates.length === 0) candidates = avail.filter(a => !usedInRoll.has(a.id));
     if(candidates.length === 0) break;
     const pick = candidates[Math.floor(Math.random() * candidates.length)];
     usedInRoll.add(pick.id);
     chosen.push(pick);
   }
+  return chosen;
+}
 
+function enqueueRoundAbility(){
+  const choices = generateThreeChoices();
+  if(!choices || choices.length === 0) return;
+
+  // 현재 창이 열려 있다면 대기열에 쌓아두고 화살표 버튼 표시
+  if(currentChoices !== null){
+    pendingChoicesQueue.push(choices);
+    updatePendingButton();
+  } else {
+    openChoiceBanner(choices);
+  }
+}
+
+function openChoiceBanner(choices){
+  currentChoices = choices;
+  $('pendingUpgBtn').classList.add('hide');
   const box = $('choices');
   box.innerHTML = '';
-  chosen.forEach(ab => {
+
+  const remain = pendingChoicesQueue.length;
+  $('upgHeaderTxt').textContent = remain > 0
+    ? `⚡ 능력을 선택하세요! (대기 중인 선택권 +${remain}개)`
+    : `⚡ 라운드 클리어! 능력을 선택하세요 (전투는 계속 진행됩니다)`;
+
+  choices.forEach(ab => {
     const btn = document.createElement('button');
     btn.className = `upg-card t-${ab.tier}`;
     btn.innerHTML = `<span class="tag" style="font-size:11px;font-weight:900">[${ab.tier}]</span><b>${ab.name}</b><small>${ab.desc}</small>`;
     btn.onclick = () => {
-      if(pickedIds.has(ab.id)) return;
-      pickedIds.add(ab.id);
-      pickedNames.push(`[${ab.tier}] ${ab.name}`);
-      ab.apply(st);
-      $('pickedCount').textContent = pickedIds.size;
-      $('picked').textContent = pickedNames.join(' · ');
-      $('top-upgrade').classList.remove('show');
+      if(!pickedIds.has(ab.id)){
+        pickedIds.add(ab.id);
+        pickedByTier[ab.tier].push(`${ab.name} (${ab.desc})`);
+        ab.apply(st);
+      }
       playTone(580, 'sine', 0.14);
+      currentChoices = null;
+
+      // 대기 중인 다음 능력 선택권이 있으면 즉시 이어서 표시
+      if(pendingChoicesQueue.length > 0){
+        openChoiceBanner(pendingChoicesQueue.shift());
+      } else {
+        $('top-upgrade').classList.remove('show');
+        updatePendingButton();
+      }
     };
     box.appendChild(btn);
   });
@@ -889,8 +1217,57 @@ function showTopAbilityChoices(){
   playTone(440, 'triangle', 0.12);
 }
 
-$('btnSkipUpg').onclick = () => $('top-upgrade').classList.remove('show');
+function updatePendingButton(){
+  const totalPending = (currentChoices ? 1 : 0) + pendingChoicesQueue.length;
+  const btn = $('pendingUpgBtn');
+  if(totalPending > 0 && !$('top-upgrade').classList.contains('show')){
+    btn.textContent = `▼ 미선택 능력 고르기 (${totalPending}개 대기 중)`;
+    btn.classList.remove('hide');
+  } else {
+    btn.classList.add('hide');
+  }
+}
 
+// 닫기 버튼: 현재 선택지를 대기열 맨 앞에 다시 넣고 상단 화살표 버튼 노출
+$('btnSkipUpg').onclick = () => {
+  if(currentChoices){
+    pendingChoicesQueue.unshift(currentChoices);
+    currentChoices = null;
+  }
+  $('top-upgrade').classList.remove('show');
+  updatePendingButton();
+};
+
+// 화살표 버튼 클릭 시 못 골랐던 능력 다시 열기
+$('pendingUpgBtn').onclick = () => {
+  if(pendingChoicesQueue.length > 0){
+    openChoiceBanner(pendingChoicesQueue.shift());
+  }
+};
+
+// 일시정지 / 설정 버튼 시 등급별(일반/레어/에픽/전설) 능력 정리 표시
+function renderCategorizedAbilities(){
+  const container = $('categorizedAbilities');
+  container.innerHTML = '';
+  const tiers = [
+    { key:'일반', color:'#cfd8dc' },
+    { key:'레어', color:'#7dd3fc' },
+    { key:'에픽', color:'#e9d5ff' },
+    { key:'전설', color:'#fde68a' }
+  ];
+  tiers.forEach(t => {
+    const arr = pickedByTier[t.key];
+    const div = document.createElement('div');
+    div.className = 'tier-group';
+    div.innerHTML = `<h4 style="color:${t.color}">${t.key} (${arr.length}개)</h4>
+      <p>${arr.length > 0 ? arr.join('  ·  ') : '<span style="color:#6d8fa3">아직 획득한 능력이 없습니다.</span>'}</p>`;
+    container.appendChild(div);
+  });
+}
+
+/* =========================================================
+   9. 전투 로직 (유도탄 정규화 수정, 불/번개/가시 특수 몬스터)
+   ========================================================= */
 function addParticles(x, y, color, count=6){
   for(let i=0; i<count; i++){
     const a = Math.random()*Math.PI*2, sp = 50 + Math.random()*160;
@@ -898,10 +1275,11 @@ function addParticles(x, y, color, count=6){
   }
 }
 
-function closestEnemy(){
+function closestEnemy(fromX = st.x, fromY = st.y){
   let best = null, bestD = Infinity;
   for(const e of enemies){
-    const d = Math.hypot(e.x - st.x, e.y - st.y);
+    if(e.hp <= 0) continue;
+    const d = Math.hypot(e.x - fromX, e.y - fromY);
     if(d < bestD){ bestD = d; best = e; }
   }
   return best;
@@ -922,7 +1300,8 @@ function shoot(now){
       x: st.x, y: st.y,
       vx: Math.cos(baseAng + offset) * st.bspeed,
       vy: Math.sin(baseAng + offset) * st.bspeed,
-      life: 2.1,
+      speed: st.bspeed,
+      life: 2.3,
       hitSet: new Set(),
       damage: st.damage * (isCrit ? st.critDmg : 1),
       crit: isCrit,
@@ -931,12 +1310,22 @@ function shoot(now){
   }
 }
 
-function gainKillExp(isBoss){
-  const roundScale = 1 + Math.pow(round, 1.32) * 0.18;
+function damagePlayer(rawAmount, ignoreArmor = false){
+  let dmg = ignoreArmor ? rawAmount : Math.max(1, rawAmount * (1 - st.reduce) - st.armor);
+  if(st.shield > 0){
+    const abs = Math.min(st.shield, dmg);
+    st.shield -= abs;
+    dmg -= abs;
+  }
+  st.hp -= dmg;
+}
+
+function gainKillExp(e){
+  const roundScale = 1 + Math.pow(round, 1.3) * 0.18;
   const diffScale = difficulty === 'hard' ? 1.8 : difficulty === 'normal' ? 1.35 : 1.0;
-  const base = isBoss ? 45 : 6;
-  const gained = Math.round(base * roundScale * diffScale * st.expMult);
-  runExp += gained;
+  const rarityScale = e.rarity === '특급' ? 8 : e.rarity === '엘리트' ? 3 : e.rarity === '희귀' ? 1.8 : 1;
+  const base = e.boss ? 45 : 6;
+  runExp += Math.round(base * roundScale * diffScale * rarityScale * st.expMult);
 }
 
 async function finishGame(reason, win = false){
@@ -944,6 +1333,7 @@ async function finishGame(reason, win = false){
   alive = false;
   cancelAnimationFrame(raf);
   $('top-upgrade').classList.remove('show');
+  $('pendingUpgBtn').classList.add('hide');
   $('bossbox').classList.add('hide');
 
   let lvUps = 0;
@@ -981,16 +1371,12 @@ async function finishGame(reason, win = false){
 
   $('overicon').textContent = win ? '🏆' : '☠';
   $('overtitle').textContent = win ? 'STAGE CLEAR!' : 'GAME OVER';
-  $('overtitle').style.color = win ? '#62edc8' : '#ff657a';
+  $('overtitle').style.color = win ? '#68d8ff' : '#ff657a';
   $('reason').textContent = reason;
 
   const ub = $('unlockBanner');
-  if(unlockText){
-    ub.textContent = unlockText;
-    ub.classList.remove('hide');
-  } else {
-    ub.classList.add('hide');
-  }
+  if(unlockText){ ub.textContent = unlockText; ub.classList.remove('hide'); }
+  else { ub.classList.add('hide'); }
 
   $('endround').textContent = `${win ? 50 : round} / 50`;
   $('endkills').textContent = kills.toLocaleString();
@@ -1004,10 +1390,10 @@ $('btnOverLobby').onclick = () => { refreshLobby(); show('lobby'); };
 
 function advanceRound(){
   if(round >= 50){
-    finishGame('50라운드 최종 보스를 물리치고 살아남았습니다!', true);
+    finishGame('50라운드 최종 바이러스 보스를 물리치고 살아남았습니다!', true);
     return;
   }
-  showTopAbilityChoices();
+  enqueueRoundAbility();
   round++;
   startRound();
 }
@@ -1016,29 +1402,50 @@ function update(dt, now){
   if(paused) return;
   elapsed += dt;
 
+  // 초당 체력 재생
   if(st.regen > 0) st.hp = Math.min(st.max, st.hp + st.regen * dt);
 
-  let mx = (down['오른쪽']?1:0) - (down['왼쪽']?1:0) + touchVec.x;
-  let my = (down['아래']?1:0) - (down['위']?1:0) + touchVec.y;
-  const md = Math.hypot(mx, my);
-  if(md > 0){
-    st.x += (mx / md) * st.speed * dt;
-    st.y += (my / md) * st.speed * dt;
-  }
-
-  if(boss && boss.timed){
-    boss.time -= dt;
-    if(boss.time <= 0){
-      finishGame(round === 50 ? '최종 보스를 제한시간 안에 처치하지 못했습니다.' : `${round}라운드 보스 제한시간이 초과되었습니다.`);
-      return;
+  // 1. 화상(불 능력) 고정 피해 처리: 1초에 1 대미지, 5초 동안
+  if(st.burnTimer > 0){
+    st.burnTimer = Math.max(0, st.burnTimer - dt);
+    st.burnTickClock += dt;
+    if(st.burnTickClock >= 1.0){
+      st.burnTickClock -= 1.0;
+      damagePlayer(1, true); // 고정 피해 1
+      addParticles(st.x, st.y, '#ef4444', 4);
     }
+  } else {
+    st.burnTickClock = 0;
   }
 
+  // 2. 둔화(특급 가시 능력) 중첩 타이머 갱신
+  st.slowEffects.forEach(ef => ef.time -= dt);
+  st.slowEffects = st.slowEffects.filter(ef => ef.time > 0);
+  const slowMult = Math.max(0.2, Math.pow(0.8, st.slowEffects.length)); // 중첩당 20% 감소
+
+  // 플레이어 이동 & 고양이 달리기 애니메이션 상태 갱신
+  let mx = (down['오른쪽']?1:0) - (down['왼쪽']?1:0);
+  let my = (down['아래']?1:0) - (down['위']?1:0);
+  const md = Math.hypot(mx, my);
+  const currentSpd = st.speed * slowMult;
+
+  if(md > 0){
+    st.x += (mx / md) * currentSpd * dt;
+    st.y += (my / md) * currentSpd * dt;
+    if(mx !== 0) st.facing = mx > 0 ? 1 : -1;
+    st.isMoving = true;
+    st.runPhase += dt * (9 + currentSpd / 65);
+  } else {
+    st.isMoving = false;
+    st.runPhase += dt * 3;
+  }
+
+  // 몬스터 스폰 (후반 갈수록 더 빠르게 많이 등장)
   if(spawnedCount < roundBudget){
     spawnClock += dt;
-    const interval = Math.max(0.35, 1.25 - round * 0.015);
-    if(spawnClock >= interval){
-      spawnClock = 0;
+    const interval = Math.max(0.18, 1.05 - round * 0.017);
+    while(spawnClock >= interval && spawnedCount < roundBudget){
+      spawnClock -= interval;
       spawnEnemy(false);
       spawnedCount++;
     }
@@ -1046,51 +1453,113 @@ function update(dt, now){
 
   shoot(now);
 
-  const dm = getDiffMult();
+  // 적 AI 및 특수 능력 처리
   for(const e of enemies){
     const dx = st.x - e.x, dy = st.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
     e.x += (dx / dist) * e.speed * dt;
     e.y += (dy / dist) * e.speed * dt;
 
-    if(dist < e.size + 14 && e.hitCd <= 0){
-      const rawDmg = (e.boss ? (20 + round * 0.6) : (7 + round * 0.7)) * dm.dmg;
-      let finalDmg = Math.max(1, rawDmg * (1 - st.reduce) - st.armor);
-      if(st.shield > 0){
-        const absorbed = Math.min(st.shield, finalDmg);
-        st.shield -= absorbed;
-        finalDmg -= absorbed;
+    // 특수 능력 1 (특급 불 능력): 주변 불 고리 형성 - 주변에 가기만 해도 불 피해
+    if(e.special === 'fire' && e.rarity === '특급'){
+      const auraRadius = e.size + 65;
+      if(dist < auraRadius){
+        st.burnTimer = 5.0;
+        e.fireAuraTick += dt;
+        if(e.fireAuraTick >= 1.0){
+          e.fireAuraTick -= 1.0;
+          damagePlayer(1, true);
+        }
       }
-      st.hp -= finalDmg;
+    }
+
+    // 특수 능력 2 (번개 능력): 1초마다 게이지 +1 (최대 10) -> 0이 되며 파란 구슬 발사
+    if(e.special === 'lightning'){
+      e.lightningGauge += dt;
+      if(e.lightningGauge >= 10){
+        e.lightningGauge = 0;
+        const baseAng = Math.atan2(st.y - e.y, st.x - e.x);
+        if(e.rarity === '특급'){
+          // 특급: 8방향으로 8개 발사
+          for(let k=0; k<8; k++){
+            const a = (Math.PI * 2 / 8) * k;
+            enemyBullets.push({ x:e.x, y:e.y, vx:Math.cos(a)*290, vy:Math.sin(a)*290, dmg:5, life:4.0 });
+          }
+        } else {
+          // 일반 특수: 플레이어에게 1발 발사 (대미지 5)
+          enemyBullets.push({ x:e.x, y:e.y, vx:Math.cos(baseAng)*310, vy:Math.sin(baseAng)*310, dmg:5, life:4.0 });
+        }
+        playTone(680, 'sine', 0.1, 0.08);
+      }
+    }
+
+    // 플레이어 접촉 판정
+    if(dist < e.size + 14 && e.hitCd <= 0){
+      damagePlayer(e.dmg, false);
       e.hitCd = 0.6;
       if(st.thorns > 0) e.hp -= st.thorns;
+
+      // 특수 능력 1 (불 능력): 닿으면 불이 붙음 (1초당 1 고정 피해, 5초 동안)
+      if(e.special === 'fire'){
+        st.burnTimer = 5.0;
+      }
       playTone(150, 'sawtooth', 0.08, 0.12);
     }
     e.hitCd = Math.max(0, e.hitCd - dt);
   }
 
+  // 적 발사체(번개 파란 구슬) 업데이트
+  for(const eb of enemyBullets){
+    eb.x += eb.vx * dt;
+    eb.y += eb.vy * dt;
+    eb.life -= dt;
+    if(eb.life > 0 && Math.hypot(eb.x - st.x, eb.y - st.y) < 18){
+      damagePlayer(eb.dmg, false);
+      eb.life = 0;
+      addParticles(st.x, st.y, '#38bdf8', 5);
+      playTone(220, 'triangle', 0.08, 0.12);
+    }
+  }
+  enemyBullets = enemyBullets.filter(eb => eb.life > 0);
+
+  // 아군 탄환 이동 및 유도탄 버그 수정 (속도 벡터 정규화로 멈춤 방지)
   for(const b of bullets){
+    if(st.home > 0){
+      const t = closestEnemy(b.x, b.y);
+      if(t){
+        const desiredAng = Math.atan2(t.y - b.y, t.x - b.x);
+        const curAng = Math.atan2(b.vy, b.vx);
+        let diff = desiredAng - curAng;
+        while(diff > Math.PI) diff -= Math.PI * 2;
+        while(diff < -Math.PI) diff += Math.PI * 2;
+        const turnRate = Math.min(10, 3.5 + st.home * 1.5);
+        const nextAng = curAng + Math.sign(diff) * Math.min(Math.abs(diff), turnRate * dt);
+        const spd = b.speed || st.bspeed;
+        b.vx = Math.cos(nextAng) * spd;
+        b.vy = Math.sin(nextAng) * spd;
+      }
+    }
+
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     b.life -= dt;
-
-    if(st.home > 0){
-      const t = closestEnemy();
-      if(t){
-        const a = Math.atan2(t.y - b.y, t.x - b.x);
-        const v = Math.hypot(b.vx, b.vy);
-        const turn = Math.min(8, 2.2 * st.home);
-        b.vx += (Math.cos(a)*v - b.vx) * dt * turn;
-        b.vy += (Math.sin(a)*v - b.vy) * dt * turn;
-      }
-    }
 
     for(const e of enemies){
       if(b.life > 0 && !b.hitSet.has(e) && Math.hypot(b.x - e.x, b.y - e.y) < e.size + st.bsize){
         const dmgDealt = b.damage * (e.boss ? st.bossMult : 1);
         e.hp -= dmgDealt;
         b.hitSet.add(e);
-        addParticles(b.x, b.y, b.crit ? '#ffd452' : '#ffeaa0', 3);
+        addParticles(b.x, b.y, b.crit ? '#fde047' : '#bae6fd', 3);
+
+        // 특수 능력 3 (가시 능력): 플레이어가 때렸을 경우 플레이어에게 피해
+        if(e.special === 'thorns'){
+          damagePlayer(1, false);
+          if(e.rarity === '특급'){
+            // 특급 가시: 추가 고정피해 1 + 이동속도 3초 동안 20% 감소 (중첩 가능)
+            damagePlayer(1, true);
+            st.slowEffects.push({ time: 3.0, factor: 0.2 });
+          }
+        }
 
         if(st.blast > 0){
           for(const z of enemies){
@@ -1105,19 +1574,20 @@ function update(dt, now){
   }
   bullets = bullets.filter(b => b.life > 0);
 
+  // 적 처치 판정
   enemies = enemies.filter(e => {
     if(e.hp <= 0){
       kills++;
       st.damage += st.killDmg;
       if(st.vamp > 0) st.hp = Math.min(st.max, st.hp + st.vamp);
-      gainKillExp(e.boss);
-      addParticles(e.x, e.y, e.boss ? '#ff8c9c' : '#ff475b', e.boss ? 22 : 7);
+      gainKillExp(e);
+      addParticles(e.x, e.y, RARITY_DATA[e.rarity].color, e.boss ? 24 : 7);
 
       if(e.boss){
         boss = null;
         $('bossbox').classList.add('hide');
         if(e.finalBoss){
-          finishGame('최종 보스 OMEGA SQUARE를 격파했습니다!', true);
+          finishGame('최종 보스 OMEGA VIRUS를 격파했습니다!', true);
         }
       }
       return false;
@@ -1125,9 +1595,11 @@ function update(dt, now){
     return true;
   });
 
+  // 파티클 갱신
   for(const p of particles){ p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; }
   particles = particles.filter(p => p.life > 0);
 
+  // 사망 및 부활 체크
   if(st.hp <= 0){
     if(st.revive > 0){
       st.revive--;
@@ -1135,40 +1607,54 @@ function update(dt, now){
       toast('🔥 불사조의 가호 발동! 체력 40%로 부활했습니다!');
       playTone(620, 'sine', 0.3, 0.2);
     } else {
-      finishGame('몬스터의 공격을 버티지 못하고 쓰러졌습니다.');
+      finishGame('바이러스 군단의 공격을 버티지 못하고 쓰러졌습니다.');
       return;
     }
   }
 
+  // 라운드 종료 조건: 몬스터를 다 잡거나 30초가 지났을 때 (보스 타임어택 없음)
   const allCleared = (spawnedCount >= roundBudget) && (enemies.length === 0) && !boss;
-  const timeUp = (elapsed >= 30) && !(boss && boss.timed);
+  const timeUp = (elapsed >= 30);
 
   if(alive && (allCleared || timeUp)){
     advanceRound();
   }
 
+  // HUD 업데이트
   $('round').textContent = `${round} / 50`;
-  $('time').textContent = boss && boss.timed ? `${Math.ceil(boss.time)}s` : `${Math.max(0, Math.ceil(30 - elapsed))}`;
+  $('time').textContent = `${Math.max(0, Math.ceil(30 - elapsed))}`;
   $('kills').textContent = kills;
   $('runExp').textContent = `+${runExp}`;
   $('hptext').textContent = `${Math.ceil(st.hp)} / ${st.max}` + (st.shield > 0 ? ` (+${Math.ceil(st.shield)})` : '');
   $('hpbar').style.width = Math.max(0, (st.hp / st.max) * 100) + '%';
   $('damage').textContent = Math.round(st.damage);
   $('armorTxt').textContent = st.armor;
+  $('spdTxt').textContent = Math.round(currentSpd);
+
+  // 상태이상 태그 표시
+  const tags = $('statusTags');
+  tags.innerHTML = '';
+  if(st.burnTimer > 0){
+    tags.innerHTML += `<span class="s-tag s-burn">🔥 화상 (${st.burnTimer.toFixed(1)}s)</span>`;
+  }
+  if(st.slowEffects.length > 0){
+    tags.innerHTML += `<span class="s-tag s-slow">🌿 가시 둔화 x${st.slowEffects.length}중첩</span>`;
+  }
 
   if(boss && boss.ref){
-    $('bosstime').textContent = boss.timed ? `남은 시간: ${Math.ceil(boss.time)}초` : '타임어택 없음';
+    $('bossHpNum').textContent = `${Math.max(0, Math.ceil(boss.ref.hp)).toLocaleString()} / ${boss.ref.max.toLocaleString()}`;
     $('bossbar').style.width = Math.max(0, (boss.ref.hp / boss.ref.max) * 100) + '%';
   }
 }
 
 function draw(){
-  const w = 960, h = 540;
-  g.fillStyle = '#0e161d';
+  const w = canvas.width, h = canvas.height;
+  g.fillStyle = '#08111b';
   g.fillRect(0, 0, w, h);
 
-  const sp = 50, ox = ((st.x % sp) + sp) % sp, oy = ((st.y % sp) + sp) % sp;
-  g.strokeStyle = 'rgba(72, 231, 190, 0.14)';
+  // 배경 격자
+  const sp = 56, ox = ((st.x % sp) + sp) % sp, oy = ((st.y % sp) + sp) % sp;
+  g.strokeStyle = 'rgba(71, 200, 255, 0.1)';
   g.lineWidth = 1;
   for(let x = -sp; x < w + sp; x += sp){
     g.beginPath(); g.moveTo(x - ox, 0); g.lineTo(x - ox, h); g.stroke();
@@ -1179,37 +1665,120 @@ function draw(){
 
   const camX = w / 2 - st.x, camY = h / 2 - st.y;
 
+  // 몬스터 렌더링 (레벨, 희귀도 색상, 특수 능력 테두리/불고리/번개게이지)
   for(const e of enemies){
     const ex = e.x + camX, ey = e.y + camY;
-    g.fillStyle = e.finalBoss ? '#7a0c2e' : e.boss ? '#b81d3d' : '#f04455';
-    g.shadowColor = e.boss ? '#ff2a55' : '#ff475b';
-    g.shadowBlur = e.boss ? 22 : 8;
+    if(ex < -150 || ex > w + 150 || ey < -150 || ey > h + 150) continue;
+
+    const rd = RARITY_DATA[e.rarity];
+
+    // 특급 불 능력: 주변 불 고리
+    if(e.special === 'fire' && e.rarity === '특급'){
+      const auraR = e.size + 65;
+      g.beginPath();
+      g.arc(ex, ey, auraR, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(239, 68, 68, 0.12)';
+      g.fill();
+      g.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+      g.lineWidth = 2.5;
+      g.setLineDash([8, 6]);
+      g.stroke();
+      g.setLineDash([]);
+    }
+
+    // 몬스터 본체 (특급은 검은색 본체 + 보라빛/붉은빛 아우라, 그 외는 바이러스 스타일)
+    g.fillStyle = e.rarity === '특급' ? '#0b0f19' : (e.boss ? '#9f1239' : '#e11d48');
+    if(e.rarity === '특급'){
+      g.shadowColor = '#a855f7';
+      g.shadowBlur = 18;
+    }
     g.fillRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
     g.shadowBlur = 0;
 
-    if(e.boss){
-      g.strokeStyle = '#ffd452';
-      g.lineWidth = 3;
+    // 특수 몬스터 테두리 효과 (불: 빨강, 번개: 게이지에 따라 선명해지는 파랑, 가시: 초록)
+    if(e.special === 'fire'){
+      g.strokeStyle = '#ff2a2a';
+      g.shadowColor = '#ff2a2a';
+      g.shadowBlur = 14;
+      g.lineWidth = 3.5;
       g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
-      g.fillStyle = '#fff';
-      g.font = 'bold 13px sans-serif';
-      g.textAlign = 'center';
-      g.fillText(e.finalBoss ? 'FINAL BOSS' : 'BOSS', ex, ey - e.size - 10);
-    } else if(e.hp < e.max){
-      g.fillStyle = '#222';
+      g.shadowBlur = 0;
+    } else if(e.special === 'lightning'){
+      const ratio = Math.min(1, e.lightningGauge / 10);
+      g.strokeStyle = `rgba(56, 189, 248, ${0.25 + ratio * 0.75})`;
+      g.shadowColor = '#38bdf8';
+      g.shadowBlur = 4 + ratio * 16;
+      g.lineWidth = 2.5 + ratio * 2;
+      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
+      g.shadowBlur = 0;
+    } else if(e.special === 'thorns'){
+      g.strokeStyle = '#22c55e';
+      g.shadowColor = '#22c55e';
+      g.shadowBlur = 12;
+      g.lineWidth = 3.5;
+      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
+      g.shadowBlur = 0;
+    } else if(e.rarity !== '일반'){
+      g.strokeStyle = rd.color;
+      g.lineWidth = 2.5;
+      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
+    }
+
+    // 몬스터 상단 [Lv.N 등급] 텍스트 (일반: 흰색, 희귀: 파랑, 엘리트: 보라, 특급: 검은색+흰외곽선)
+    g.font = 'bold 11px sans-serif';
+    g.textAlign = 'center';
+    const labelY = ey - e.size - 11;
+    const specIcon = e.special === 'fire' ? '🔥' : e.special === 'lightning' ? '⚡' : e.special === 'thorns' ? '🌿' : '';
+    const tagText = `${specIcon}Lv.${e.lv} ${e.rarity}`;
+
+    if(e.rarity === '특급'){
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 3;
+      g.strokeText(tagText, ex, labelY);
+      g.fillStyle = '#090d16';
+      g.fillText(tagText, ex, labelY);
+    } else {
+      g.fillStyle = rd.color;
+      g.fillText(tagText, ex, labelY);
+    }
+
+    // 몬스터 체력바
+    if(!e.boss){
+      g.fillStyle = 'rgba(0,0,0,0.65)';
       g.fillRect(ex - e.size, ey - e.size - 7, e.size * 2, 4);
-      g.fillStyle = '#ff6b7a';
+      g.fillStyle = rd.color === '#111827' ? '#a855f7' : rd.color;
       g.fillRect(ex - e.size, ey - e.size - 7, (e.size * 2) * Math.max(0, e.hp / e.max), 4);
     }
   }
 
+  // 번개 특수 몬스터의 파란 구슬 렌더링
+  for(const eb of enemyBullets){
+    const bx = eb.x + camX, by = eb.y + camY;
+    g.fillStyle = '#38bdf8';
+    g.shadowColor = '#0ea5e9';
+    g.shadowBlur = 14;
+    g.beginPath();
+    g.arc(bx, by, 7, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#e0f2fe';
+    g.beginPath();
+    g.arc(bx, by, 3, 0, Math.PI * 2);
+    g.fill();
+    g.shadowBlur = 0;
+  }
+
+  // 아군 탄환 렌더링
   for(const b of bullets){
-    g.fillStyle = b.crit ? '#ffd452' : '#fff3b0';
+    g.fillStyle = b.crit ? '#fde047' : '#7dd3fc';
+    g.shadowColor = b.crit ? '#facc15' : '#38bdf8';
+    g.shadowBlur = 8;
     g.beginPath();
     g.arc(b.x + camX, b.y + camY, st.bsize, 0, Math.PI * 2);
     g.fill();
+    g.shadowBlur = 0;
   }
 
+  // 파티클 렌더링
   for(const p of particles){
     g.fillStyle = p.color;
     g.globalAlpha = Math.max(0, p.life * 2.5);
@@ -1217,29 +1786,9 @@ function draw(){
   }
   g.globalAlpha = 1;
 
+  // 중앙 플레이어 고양이 렌더링 (달리기 애니메이션 + 장착 스킨)
   const sk = SKINS[currentUser.equippedSkin] || SKINS.blue;
-  g.fillStyle = sk.color;
-  g.shadowColor = sk.color;
-  g.shadowBlur = 20;
-  g.fillRect(w / 2 - 14, h / 2 - 14, 28, 28);
-  g.shadowBlur = 0;
-  g.strokeStyle = sk.border;
-  g.lineWidth = 2.5;
-  g.strokeRect(w / 2 - 14, h / 2 - 14, 28, 28);
-
-  mg.fillStyle = 'rgba(12, 22, 30, 0.88)';
-  mg.fillRect(0, 0, 130, 95);
-  mg.fillStyle = sk.color;
-  mg.fillRect(62, 44, 6, 6);
-  for(const e of enemies){
-    const mx = 65 + (e.x - st.x) / 14;
-    const my = 47.5 + (e.y - st.y) / 14;
-    if(mx > 2 && mx < 128 && my > 2 && my < 93){
-      mg.fillStyle = e.boss ? '#ffd452' : '#ff475b';
-      const sz = e.boss ? 6 : 3;
-      mg.fillRect(mx - sz/2, my - sz/2, sz, sz);
-    }
-  }
+  drawGlowingCat(g, w / 2, h / 2, 1.18, st.facing, st.runPhase, st.isMoving, sk.pal);
 }
 
 function loop(now){
@@ -1254,6 +1803,7 @@ function loop(now){
 function togglePause(){
   if(!alive) return;
   paused = !paused;
+  if(paused) renderCategorizedAbilities();
   $('pausebox').classList.toggle('hide', !paused);
 }
 $('pause').onclick = togglePause;
@@ -1262,6 +1812,7 @@ $('quit').onclick = () => {
   alive = false;
   cancelAnimationFrame(raf);
   $('top-upgrade').classList.remove('show');
+  $('pendingUpgBtn').classList.add('hide');
   refreshLobby();
   show('lobby');
 };
