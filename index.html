@@ -80,7 +80,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 .skin-shop-card{background:rgba(14,28,42,.92);border:1px solid #2e5268;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left}
 
 /* 난이도 카드 & 적 도감 & 랭킹 */
-.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:min(90%,840px);z-index:2}
+.diff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:min(94%,1100px);z-index:2}
 .diff-card{min-height:195px;font-size:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:18px}
 .codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
 .codex-card{background:#142738;border:1px solid #2b4c63;border-radius:12px;padding:12px;text-align:left}
@@ -355,6 +355,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <button class="diff-card primary" id="diffEasy">🟢<b>쉬움</b><small>일반 90% · 희귀 9% · 엘리트 1%<br>보스: 리노 / 에이즈 · 보상 x1.0</small></button>
       <button class="diff-card" id="diffNormal" disabled>🟡<b>보통</b><small>🔒 쉬움 클리어 필요</small></button>
       <button class="diff-card" id="diffHard" disabled>🔴<b>어려움</b><small>🔒 보통 클리어 필요</small></button>
+      <button class="diff-card" id="diffAbyss" disabled>🟣<b>ABYSS</b><small>🔒 10환생 필요</small></button>
     </div>
   </section>
 
@@ -529,7 +530,7 @@ function toast(msg){
 }
 
 const BOSS_BASE_HP = 1680;   // 보스 기본 체력 (기존 168 의 10배)
-const DN = ['쉬움','보통','어려움'];
+const DN = ['쉬움','보통','어려움','ABYSS'];
 function fmtTime(s){ s = Math.round(s); return s < 60 ? `${s}초` : `${Math.floor(s/60)}분 ${s%60}초`; }
 function armorMult(a){ return Math.pow(0.8, Math.max(0, a - 1)); }          // 받는 피해 = 100 × 0.8^(방어-1) %
 function pCost(lv){ return Math.floor(lv / 5) + 1; }                         // P강화: 5렙마다 비용 +1
@@ -584,7 +585,7 @@ $('btnCloseEnh').onclick = () => $('modalEnhance').classList.add('hide');
 
 // 랭킹 기록: 난이도 > 웨이브 > (50웨이브는) 빠른 시간
 function recordBest(w, t){
-  const d = {easy:0, normal:1, hard:2}[difficulty] ?? 0;
+  const d = {easy:0, normal:1, hard:2, abyss:3}[difficulty] ?? 0;
   const nb = { d, w, t: w >= 50 ? t : null };
   const b = currentUser.best;
   const better = !b || nb.d > b.d || (nb.d === b.d && (nb.w > b.w || (nb.w === b.w && nb.w >= 50 && (b.t == null || nb.t < b.t))));
@@ -720,6 +721,22 @@ setInterval(() => {
     if(++shadowTick >= 60){ shadowTick = 0; if(Math.random() < 0.01){ currentUser.shadowUntil = Date.now() + 300000; dbSaveUser(); toast('🌑 그림자 상점이 5분간 열렸습니다!'); } }
   } else shadowTick = 0;
 }, 1000);
+function drawVirus(c, x, y, r){
+  const t = performance.now() / 1000, col = c.fillStyle;
+  c.save(); c.translate(x, y); c.rotate(Math.sin(t * 2) * 0.12);
+  c.strokeStyle = col; c.lineWidth = Math.max(2, r * 0.17); c.lineCap = 'round';
+  for(let i = 0; i < 10; i++){
+    const a = i / 10 * Math.PI * 2 + t * 0.3, ca = Math.cos(a), sa = Math.sin(a);
+    c.beginPath(); c.moveTo(ca * r * 0.85, sa * r * 0.85); c.lineTo(ca * r * 1.3, sa * r * 1.3); c.stroke();
+    c.beginPath(); c.arc(ca * r * 1.38, sa * r * 1.38, r * 0.15, 0, 7); c.fill();
+  }
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+  c.shadowBlur = 0; c.fillStyle = 'rgba(8,10,40,0.45)'; c.beginPath(); c.arc(0, r * 0.15, r * 0.82, 0, 7); c.fill();
+  c.fillStyle = '#c084fc'; c.shadowColor = '#a855f7'; c.shadowBlur = 8;
+  for(const s of [-1, 1]){ c.save(); c.translate(s * r * 0.36, -r * 0.05); c.rotate(s * 0.45); c.beginPath(); c.ellipse(0, 0, r * 0.24, r * 0.15, 0, 0, 7); c.fill(); c.restore(); }
+  c.restore();
+}
+const DN4 = 1;
 function safeKey(str){
   return encodeURIComponent(str.trim()).replace(/\./g, '%2E');
 }
@@ -787,7 +804,7 @@ let currentRankTab = 'wave';
 async function refreshRankings(){
   try {
     const users = await dbGetAllUsers();
-    const safeList = users.filter(u => u && u.id).map(u => ({
+    const safeList = users.filter(u => u && u.id && u.rbVer === 3).map(u => ({
       id: String(u.id),
       maxWave: Number(u.maxWave || 1), best: u.best || { d:0, w:Number(u.maxWave || 1), t:null },
       clearTime50: (u.best && u.best.w >= 50 && u.best.t != null) ? Number(u.best.t) : null,
@@ -890,7 +907,7 @@ function renderRankingList(){
     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}위`;
     const afkAmt = getAfkRewardByRank(rank);
     const isMe = currentUser && entry.id === currentUser.id;
-    const waveRightTxt = (entry.maxWave >= 50 && entry.clearTime50 !== null)
+    const waveRightTxt = (entry.maxWave >= 50 && entry.clearTime50 !== null && entry.best.d < 3)
       ? `${DN[entry.best.d]} 50웨이브 <span style="color:#6ee7b7;font-size:13px">/ ⏱ ${fmtTime(entry.clearTime50)}</span>`
       : `${DN[entry.best.d]} ${entry.best.w}웨이브`;
 
@@ -1165,6 +1182,11 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
   ctx.arc(7, 6, 2.8, 0, Math.PI * 2);
   ctx.fill();
 
+  // 스카프 (백신 고양이 콘셉트)
+  const sw = Math.sin(runPhase * 3) * 3;
+  ctx.fillStyle = '#2563eb'; ctx.strokeStyle = pal.outline; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(2, 0); ctx.quadraticCurveTo(-8, 3 + sw, -17, 9 + sw * 1.4); ctx.lineTo(-15, 13 + sw); ctx.quadraticCurveTo(-5, 9 + sw, 4, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.ellipse(6, 2, 8, 4, 0.3, 0, 7); ctx.fill(); ctx.stroke();
   // 4. 머리 & 귀 & 얼굴 (치비 비율 & 정밀 정렬 유지)
   const hx = 9 + bodyStretch * 0.38;
   const hy = -5;
@@ -1556,11 +1578,11 @@ $('btnAuthSubmit').onclick = async () => {
       if(!currentUser.maxWave) currentUser.maxWave = 1;
       if(!currentUser.enh) currentUser.enh = {};
       if(!currentUser.ench) currentUser.ench = {};
-      if(currentUser.rbVer !== 2){ currentUser.rebirth = 0; currentUser.rbVer = 2; await dbSaveUser(); }  // 기존 환생 기록 0으로 초기화
+      if(currentUser.rbVer !== 3){ const keep = { binds:currentUser.binds, vol:currentUser.vol }; Object.assign(currentUser, defaultUserData(id, pw), keep, { rbVer:3, shadowUntil:0 }); await dbSaveUser(); toast('🔄 전체 초기화 업데이트가 적용되어 처음부터 시작합니다!'); }  // 기존 환생 기록 0으로 초기화
       $('cloudStatus').textContent = '☁ 클라우드 동기화 완료';
       toast(`${id}님 환영합니다! 클라우드 데이터를 불러왔습니다.`);
     } else {
-      currentUser = defaultUserData(id, pw); currentUser.rbVer = 2;
+      currentUser = defaultUserData(id, pw); currentUser.rbVer = 3;
       await dbSaveUser();
       toast(`새 계정 [${id}] 생성 완료! (초기 지원금 200 J 지급)`);
     }
@@ -1600,7 +1622,9 @@ function refreshLobby(){
   const hat = currentUser.equippedHat ? HATS[currentUser.equippedHat] : null;
   $('lobbyEquipSummary').textContent = `${sk.name} · ${wep.name}${hat ? ' · ' + hat.name : ''}`;
 
-  const nBtn = $('diffNormal'), hBtn = $('diffHard');
+  const nBtn = $('diffNormal'), hBtn = $('diffHard'), aBtn = $('diffAbyss');
+  if((currentUser.rebirth || 0) >= 10){ aBtn.disabled = false; aBtn.innerHTML = '🟣<b>ABYSS</b><small>끝없는 서바이벌 · 가장 오래 버틴 웨이브가 랭킹<br>점점 강해지는 몹 · 무작위 보스 · 보상 x5</small>'; }
+  else { aBtn.disabled = true; aBtn.innerHTML = '🟣<b>ABYSS</b><small>🔒 10환생 필요</small>'; }
   if(currentUser.unlocked.normal){
     nBtn.disabled = false;
     nBtn.innerHTML = '🟡<b>보통</b><small>일반 85% · 희귀 13% · 엘리트 2%<br>보스: 리노/코로나/에이즈/메르스 (히든 0.1%) · 보상 x2.4</small>';
@@ -1822,7 +1846,7 @@ window.switchShopTab = (tab) => {
   $('shopGachaView').classList.toggle('hide', tab !== 'gacha');
   $('shopSkinView').classList.toggle('hide', tab !== 'skin');
   if(tab === 'skin') renderSkinShop();
-  $('shopShadowView').classList.toggle('hide', tab !== 'shadow'); $('btnShopTabShadow').className = tab === 'shadow' ? 'primary' : '';
+  $('shopShadowView').classList.toggle('hide', tab !== 'shadow'); $('btnShopTabShadow').classList.toggle('primary', tab === 'shadow');
   if(tab === 'shadow') renderShadow();
 };
 
@@ -2166,6 +2190,7 @@ function initGameStats(){
 }
 
 function getDiffMult(){
+  if(difficulty === 'abyss'){ const k = Math.min(3, 1 + (round - 1) * 0.02); return { hp: 5.2 * k, spd: 1.45 * Math.min(1.6, 1 + round * 0.005), dmg: 4.5 * k, exp: 8, coin: 5, label: 'ABYSS' }; }
   if(difficulty === 'normal') return { hp: 2.3, spd: 1.25, dmg: 2.1, exp: 2.4, coin: 1.8, label: '보통' };
   if(difficulty === 'hard')   return { hp: 5.2, spd: 1.45, dmg: 4.5, exp: 5.5, coin: 3.5, label: '어려움' };
   return { hp: 1.0, spd: 1.0, dmg: 1.0, exp: 1.0, coin: 1.0, label: '쉬움' };
@@ -2243,7 +2268,7 @@ function spawnNormalMonster(bonusLv = 0){
   const rarity = rollEnemyRarity();
   const rd = RARITY_DATA[rarity];
 
-  const specChance = difficulty === 'hard' ? 0.20 : difficulty === 'normal' ? 0.05 : 0.01;
+  const specChance = (difficulty === 'hard' || difficulty === 'abyss') ? 0.20 : difficulty === 'normal' ? 0.05 : 0.01;
   let specialType = null;
   if(rarity === '특급' || Math.random() < specChance){
     const types = ['fire', 'lightning', 'thorns'];
@@ -2406,9 +2431,10 @@ function startRound(){
     spawnHappyVirusMonster();
   }
 
-  const isFinal = (round === 50);
-  const isTenBoss = (round % 10 === 0 && !isFinal);
-  const isFiveBoss = (round % 5 === 0 && !isTenBoss && !isFinal);
+  const ab = difficulty === 'abyss';
+  const isFinal = !ab && round === 50;
+  const isTenBoss = (!ab && round % 10 === 0 && !isFinal);
+  const isFiveBoss = (!ab && round % 5 === 0 && !isTenBoss && !isFinal);
 
   if(isFinal){
     $('timeLabel').textContent = 'CLEAR TIMER';
@@ -2450,6 +2476,11 @@ function startRound(){
   } else {
     $('timeLabel').textContent = 'TIME';
     roundBudget = 12 + Math.floor(Math.pow(round, 1.15) * 1.35);
+    if(ab && Math.random() < 0.15){
+      const abt = pickRandomBossForDifficulty(), abo = spawnBossByType(abt);
+      boss = { ref: abo, label: `☠ ABYSS BOSS - ${abt.name} (WAVE ${round})` };
+      $('bossbox').classList.remove('hide'); $('bossTitle').textContent = boss.label; playTone(170, 'sawtooth', 0.3, 0.2);
+    }
     const initSpawn = Math.min(roundBudget, 5 + Math.floor(round / 3));
     for(let i=0; i<initSpawn; i++){ spawnNormalMonster(0); spawnedCount++; }
   }
@@ -2470,6 +2501,7 @@ function startGame(mode){
 $('diffEasy').onclick = () => startGame('easy');
 $('diffNormal').onclick = () => startGame('normal');
 $('diffHard').onclick = () => startGame('hard');
+$('diffAbyss').onclick = () => startGame('abyss');
 $('retry').onclick = () => startGame(difficulty);
 
 /* =========================================================
@@ -2697,7 +2729,7 @@ function calcWaveMilestoneJ(reachedWave, won){
 
   const dm = getDiffMult();
   const rbMult = 1;
-  return Math.round(baseJ * dm.coin * rbMult);
+  return Math.round((baseJ + (difficulty === 'abyss' ? Math.max(0, reachedWave - 50) * 10 : 0)) * dm.coin * rbMult);
 }
 
 async function finishGame(reason, win = false, wave50Time = null){
@@ -2765,7 +2797,7 @@ async function finishGame(reason, win = false, wave50Time = null){
 
   $('endround').textContent = (win && wave50Time !== null)
     ? `50 / 50 (${wave50Time.toFixed(1)}초)`
-    : `${finalReached} / 50`;
+    : `${finalReached}${difficulty === 'abyss' ? '' : ' / 50'}`;
   $('endkills').textContent = kills.toLocaleString();
   $('endexp').textContent = `+${runExp.toLocaleString()} EXP` + (lvUps > 0 ? ` (LV +${lvUps} / P +${lvUps})` : '');
   $('endreward').textContent = `+${totalJ.toLocaleString()} J (웨이브 ${waveJ} + 드랍 ${runDropCoins})`;
@@ -2776,7 +2808,7 @@ async function finishGame(reason, win = false, wave50Time = null){
 $('btnOverLobby').onclick = () => { refreshLobby(); show('lobby'); };
 
 function advanceRound(){
-  if(round >= 50) return; // 50웨이브는 오직 최종 보스를 처치해야만 클리어됨
+  if(round >= 50 && difficulty !== 'abyss') return; // 50웨이브는 오직 최종 보스를 처치해야만 클리어됨
   enqueueRoundAbility();
   round++;
   startRound();
@@ -2876,7 +2908,7 @@ function update(dt, now){
   }
 
   // 50웨이브 전용 스폰 규칙: 1초에 5마리(0.2초당 1마리), 타이머 30초마다 소환 몬스터 레벨 +1
-  if(round === 50){
+  if(round === 50 && difficulty !== 'abyss'){
     wave50SpawnClock += dt;
     const bonusLv = Math.floor(elapsed / 30);
     while(wave50SpawnClock >= 0.2){
@@ -3149,7 +3181,7 @@ function update(dt, now){
   }
 
   // 1~49라운드 진행 판정 (50라운드는 최종 보스 처치 시에만 클리어)
-  if(round < 50){
+  if(round < 50 || difficulty === 'abyss'){
     const allCleared = (spawnedCount >= roundBudget) && (enemies.length === 0) && !boss && coinDrops.length === 0;
     const timeUp = (elapsed >= 30);
     if(alive && (allCleared || timeUp)){
@@ -3158,8 +3190,8 @@ function update(dt, now){
   }
 
   const dm = getDiffMult();
-  $('round').textContent = `${round} / 50 (${dm.label})`;
-  if(round === 50){
+  $('round').textContent = `${round}${difficulty === 'abyss' ? '' : ' / 50'} (${dm.label})`;
+  if(round === 50 && difficulty !== 'abyss'){
     $('time').textContent = `${elapsed.toFixed(1)}s`;
   } else {
     $('time').textContent = `${Math.max(0, Math.ceil(30 - elapsed))}`;
@@ -3189,7 +3221,7 @@ function update(dt, now){
 
 function draw(){
   const w = canvas.width, h = canvas.height;
-  g.fillStyle = '#08111b';
+  const bgG = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.75); bgG.addColorStop(0, '#11294d'); bgG.addColorStop(1, '#050a18'); g.fillStyle = bgG;
   g.fillRect(0, 0, w, h);
 
   const sp = 56, ox = ((st.x % sp) + sp) % sp, oy = ((st.y % sp) + sp) % sp;
@@ -3199,6 +3231,12 @@ function draw(){
   for(let y = -sp; y < h + sp; y += sp){ g.beginPath(); g.moveTo(0, y - oy); g.lineTo(w, y - oy); g.stroke(); }
 
   const camX = w / 2 - st.x, camY = h / 2 - st.y;
+  { const par = st.x * 0.2, k0 = Math.floor(par / 90);
+    for(let i = -1; i < w / 90 + 2; i++){
+      const wi = i + k0, bh = 70 + ((((wi * 37) % 5) + 5) % 5) * 28, bx = i * 90 - (((par % 90) + 90) % 90);
+      g.fillStyle = 'rgba(37,99,235,0.16)'; g.fillRect(bx, h - bh, 70, bh);
+      g.fillStyle = 'rgba(125,211,252,0.22)'; g.fillRect(bx + 10, h - bh + 12, 6, 6); g.fillRect(bx + 36, h - bh + 28, 6, 6);
+    } }
 
   for(const e of enemies){
     const ex = e.x + camX;
@@ -3249,28 +3287,28 @@ function draw(){
       g.fillStyle = e.rarity === '특급' ? '#0b0f19' : '#e11d48';
       if(e.rarity === '특급'){ g.shadowColor = '#a855f7'; g.shadowBlur = 18; }
     }
-    g.fillRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
+    drawVirus(g, ex, ey, e.size);
     g.shadowBlur = 0;
 
     if(e.coronaBuffed){
       g.strokeStyle = '#facc15'; g.lineWidth = 2.5;
-      g.strokeRect(ex - e.size - 2, ey - e.size - 2, e.size * 2 + 4, e.size * 2 + 4);
+      g.beginPath(); g.arc(ex, ey, e.size * 1.65, 0, Math.PI * 2); g.stroke();
     }
 
     if(e.special === 'fire'){
       g.strokeStyle = '#ff2a2a'; g.shadowColor = '#ff2a2a'; g.shadowBlur = 14; g.lineWidth = 3.5;
-      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2); g.shadowBlur = 0;
+      g.beginPath(); g.arc(ex, ey, e.size * 1.5, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0;
     } else if(e.special === 'lightning'){
       const ratio = Math.min(1, e.lightningGauge / 10);
       g.strokeStyle = `rgba(56, 189, 248, ${0.25 + ratio * 0.75})`;
       g.shadowColor = '#38bdf8'; g.shadowBlur = 4 + ratio * 16; g.lineWidth = 2.5 + ratio * 2;
-      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2); g.shadowBlur = 0;
+      g.beginPath(); g.arc(ex, ey, e.size * 1.5, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0;
     } else if(e.special === 'thorns'){
       g.strokeStyle = '#22c55e'; g.shadowColor = '#22c55e'; g.shadowBlur = 12; g.lineWidth = 3.5;
-      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2); g.shadowBlur = 0;
+      g.beginPath(); g.arc(ex, ey, e.size * 1.5, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0;
     } else if(!e.boss && !e.isHappyMonster && e.rarity !== '일반'){
       g.strokeStyle = rd.color; g.lineWidth = 2.5;
-      g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
+      g.beginPath(); g.arc(ex, ey, e.size * 1.5, 0, Math.PI * 2); g.stroke();
     }
 
     g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
