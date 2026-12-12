@@ -94,7 +94,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 #arena{display:block;width:100%;height:100%}
 #ebolaVignette{position:fixed;inset:0;pointer-events:none;z-index:12;transition:box-shadow .3s}
 
-.hud-top-left{position:absolute;top:16px;left:16px;width:320px;background:rgba(10,20,30,.88);border:1px solid #2c4e63;border-radius:14px;padding:12px 16px;z-index:15}
+.hud-top-left{position:absolute;top:16px;left:16px;width:360px;background:rgba(10,20,30,.88);border:1px solid #2c4e63;border-radius:14px;padding:12px 16px;z-index:15}
 .status-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;min-height:18px}
 .s-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px}
 .s-burn{background:rgba(239,68,68,.25);border:1px solid #ef4444;color:#fca5a5}
@@ -103,9 +103,9 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 .s-plague{background:rgba(88,28,135,.4);border:1px solid #a855f7;color:#e9d5ff}
 
 .hud-top-right{position:absolute;top:16px;right:16px;display:flex;gap:10px;align-items:center;z-index:15}
-.stat-chip{background:rgba(10,20,30,.88);border:1px solid #2c4e63;padding:9px 14px;border-radius:12px;text-align:center;min-width:82px}
+.stat-chip{background:rgba(10,20,30,.88);border:1px solid #2c4e63;padding:9px 14px;border-radius:12px;text-align:center;min-width:86px}
 .stat-chip small{display:block;font-size:10px;color:#8bb0c4;font-weight:700}
-.stat-chip b{font-size:17px;font-weight:900}
+.stat-chip b{font-size:16px;font-weight:900}
 
 #pendingUpgBtn{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fde68a;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:900;z-index:22;animation:pulseBtn 1.2s infinite}
 @keyframes pulseBtn{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
@@ -182,7 +182,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
   <section id="lobby" class="screen hide">
     <div class="bg-stars"></div>
 
-    <!-- 왼쪽 상단: (닉네임) (레벨) + EXP + 환생 + AFK 랭킹 보상 상태 -->
     <div class="top-left-box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="color:#fff;font-size:17px" id="lobbyNameLv">PLAYER (LV.1)</b>
@@ -196,7 +195,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <div id="afkStatusBadge" style="margin-top:6px;font-size:11px;color:#fde047;font-weight:700">🏆 랭킹 확인 중...</div>
     </div>
 
-    <!-- 오른쪽 상단: J, P, (설정) -->
     <div class="top-right-box">
       <div class="coin-pill"><span>🟡 J:</span> <span id="lobbyJ" style="color:#fde047">0</span></div>
       <div class="coin-pill"><span>💎 P:</span> <span id="lobbyP" style="color:#68d8ff">0</span></div>
@@ -204,7 +202,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <button id="btnLogout" style="padding:10px 13px;font-size:12px">로그아웃</button>
     </div>
 
-    <!-- 중앙: 장착된 스킨/모자/무기를 착용한 고양이 -->
     <div class="cat-pedestal">
       <canvas id="lobbyCatCanvas" width="220" height="170"></canvas>
     </div>
@@ -212,7 +209,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <div id="lobbyEquipSummary" style="font-size:13px;color:#7ce0ff;font-weight:700">네온 블루 캣 · Microsoft Defender</div>
     </div>
 
-    <!-- 하단 3단 버튼: 인벤토리 | Play | 상점 -->
     <div class="lobby-bottom-bar">
       <button class="btn-inv" id="btnOpenInv">🎒 인벤토리</button>
       <button class="btn-play" id="btnLobbyPlay">▶ Play</button>
@@ -235,7 +231,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
     </div>
 
     <div class="inv-layout">
-      <!-- 좌측: 포인트 P 무제한 강화 & 환생 시스템 -->
       <div class="inv-panel">
         <h3 style="margin:0 0 10px;color:#68d8ff">💎 포인트 P 강화 (무제한)</h3>
         <div id="pUpgradeList"></div>
@@ -248,7 +243,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <button class="gold-btn" id="btnRebirth" style="width:100%">✨ 환생하기 (Lv.25 필요)</button>
       </div>
 
-      <!-- 중앙: 캐릭터 및 주변 장비 슬롯 -->
       <div class="inv-center-stage">
         <div class="equip-ring">
           <div class="equip-slot slot-hat" onclick="switchInvTab('hat')">
@@ -272,7 +266,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <button class="btn-play" id="btnInvToPlay" style="margin-top:16px;padding:14px 44px;border-radius:26px;font-size:19px">▶ 바로 Play</button>
       </div>
 
-      <!-- 우측: 무기 / 모자 / 스킨 인벤토리 목록 -->
       <div class="inv-panel">
         <div class="row" style="justify-content:stretch;margin-bottom:8px">
           <button id="tabInvWeapon" class="primary" style="flex:1;padding:8px" onclick="switchInvTab('weapon')">🔫 무기</button>
@@ -304,7 +297,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <button id="btnShopTabSkin" style="padding:12px 32px;font-size:17px" onclick="switchShopTab('skin')">🐱 스킨 상점</button>
       </div>
 
-      <!-- 탭 A: 장비 뽑기 -->
       <div id="shopGachaView" style="display:flex;flex-direction:column;align-items:center;width:100%">
         <div class="gacha-stage">
           <canvas id="gachaMachineCanvas" width="320" height="300"></canvas>
@@ -332,7 +324,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         </div>
       </div>
 
-      <!-- 탭 B: 스킨 상점 -->
       <div id="shopSkinView" class="hide" style="width:100%;display:flex;flex-direction:column;align-items:center">
         <p style="color:#9cc2d6;margin:4px 0">클리어 화폐(<b>J</b>)로 특별한 고양이 스킨을 영구 해금하세요! (시크릿 스킨은 특수 조건 달성 시 공개)</p>
         <div class="skin-shop-grid" id="skinShopGrid"></div>
@@ -340,17 +331,15 @@ input[type=range]{accent-color:#47c8ff;width:100%}
     </div>
   </section>
 
-  <!-- 7. 난이도 선택 화면 (우측 상단: 적 정보 / 우측 하단: 랭킹 버튼) -->
+  <!-- 7. 난이도 선택 화면 -->
   <section id="difficulty" class="screen hide">
     <div class="bg-stars"></div>
 
-    <!-- 우측 상단: 적 정보 도감 & 돌아가기 -->
     <div class="top-right-box">
       <button class="gold-btn" id="btnOpenCodex" style="font-size:15px;padding:11px 18px">👾 적 정보 (도감)</button>
       <button id="btnDiffBack">← 로비로</button>
     </div>
 
-    <!-- 우측 하단: 랭킹 버튼 -->
     <div class="bottom-right-box">
       <button class="primary" id="btnOpenRanking" style="font-size:16px;padding:13px 22px;border-radius:16px">🏆 랭킹</button>
     </div>
@@ -369,29 +358,25 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 
   <!-- 8. 인게임 풀스크린 화면 -->
   <section id="game" class="hide">
-    <!-- 에볼라 감염 화면 초록 테두리 비네트 -->
     <div id="ebolaVignette"></div>
 
-    <!-- 상단 좌측: 플레이어 체력 & 상태이상 -->
     <div class="hud-top-left">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="color:#7ce0ff;font-size:13px">🐱 CAT HP</b>
         <b id="hptext" style="font-size:14px">100 / 100</b>
       </div>
       <div class="bar" style="height:11px"><i id="hpbar" style="width:100%"></i></div>
-      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#b8d8e8">
-        <span>⚔️ 공격력: <b id="damage" style="color:#fff">10</b></span>
-        <span>🛡️ 방어: <b id="armorTxt" style="color:#fff">0</b></span>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#b8d8e8;gap:6px">
+        <span>⚔️ 공격: <b id="damage" style="color:#fff">10</b></span>
+        <span>🛡️ 방어: <b id="armorTxt" style="color:#7ce0ff">0 (0% 감소)</b></span>
         <span>🟡 코인: <b id="runCoinTxt" style="color:#fde047">+0</b></span>
       </div>
       <div id="jumpSkillHud" class="hide" style="margin-top:6px;font-size:11px;color:#fde047;font-weight:800">🪽 [Space] 공중 점프 무적: 준비 완료!</div>
       <div class="status-tags" id="statusTags"></div>
     </div>
 
-    <!-- 상단 중앙: 못 고른 능력이 있을 때 나타나는 화살표 복구 버튼 -->
     <button id="pendingUpgBtn" class="hide">▼ 미선택 능력 선택하기 (1)</button>
 
-    <!-- 상단 논스톱 능력 선택 UI -->
     <div id="top-upgrade">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="color:#68d8ff;font-size:14px" id="upgHeaderTxt">⚡ 라운드 클리어! 능력을 선택하세요</b>
@@ -400,10 +385,9 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <div class="card-grid" id="choices"></div>
     </div>
 
-    <!-- 상단 우측: 라운드 / 난이도 / 남은 시간 / 처치 / 일시정지 -->
     <div class="hud-top-right">
       <div class="stat-chip"><small>ROUND · 난이도</small><b id="round" style="color:#68d8ff">1 / 50 (쉬움)</b></div>
-      <div class="stat-chip"><small>TIME</small><b id="time">30</b></div>
+      <div class="stat-chip"><small id="timeLabel">TIME</small><b id="time">30</b></div>
       <div class="stat-chip"><small>KILLS</small><b id="kills">0</b></div>
       <div class="stat-chip"><small>EXP</small><b id="runExp" style="color:#fde047">+0</b></div>
       <button id="pause" style="padding:12px 15px">⚙ 설정 / 능력목록</button>
@@ -411,7 +395,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 
     <canvas id="arena"></canvas>
 
-    <!-- 보스 체력바 -->
     <div id="bossbox" class="hide">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b id="bossTitle" style="color:#fda4af;font-size:15px">BOSS</b>
@@ -420,7 +403,6 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <div class="bar" style="height:11px"><i id="bossbar" style="background:linear-gradient(90deg,#f43f5e,#fb7185);width:100%"></i></div>
     </div>
 
-    <!-- 일시정지 & 등급별 획득 능력 정리 모달 -->
     <div id="pausebox" class="modal-bg hide">
       <div class="modal">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -443,7 +425,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
     <p id="reason" style="color:#b8d8e8;margin:0;z-index:2"></p>
     <div id="unlockBanner" class="hide" style="background:rgba(56,189,248,.18);border:1px solid #68d8ff;color:#7ce0ff;padding:12px 24px;border-radius:12px;font-weight:900;font-size:18px;z-index:2"></div>
     <div class="glass-box" style="width:min(92%,480px);display:grid;grid-template-columns:1fr 1fr;gap:14px;z-index:2">
-      <div><small style="color:#8bb0c4">도달 라운드</small><h2 id="endround" style="margin:4px 0">1</h2></div>
+      <div><small style="color:#8bb0c4">도달 라운드 / 클리어 시간</small><h2 id="endround" style="margin:4px 0">1</h2></div>
       <div><small style="color:#8bb0c4">처치 바이러스</small><h2 id="endkills" style="margin:4px 0">0</h2></div>
       <div><small style="color:#8bb0c4">획득 EXP / 레벨</small><h3 id="endexp" style="margin:4px 0;color:#68d8ff">+0 EXP</h3></div>
       <div><small style="color:#8bb0c4">총 획득 J 코인</small><h3 id="endreward" style="margin:4px 0;color:#fde047">+0 J</h3></div>
@@ -513,7 +495,8 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <button id="btnRankTabLevel">⭐ 최고 레벨 TOP 10</button>
     </div>
     <div class="tier-group" style="font-size:12px;color:#fde047">
-      💡 <b>랭킹 AFK 특전:</b> 랭킹 TOP 10에 진입한 플레이어는 AFK 상태일 때 1분마다 자동으로 J 포인트를 획득합니다! (<b>1등: 5 J/분 · 2등: 3 J/분 · 3등: 2 J/분 · 4~10등: 1 J/분</b>)
+      💡 <b>랭킹 AFK 특전:</b> 랭킹 TOP 10에 진입한 플레이어는 AFK 상태일 때 1분마다 자동으로 J 포인트를 획득합니다! (<b>1등: 5 J/분 · 2등: 3 J/분 · 3등: 2 J/분 · 4~10등: 1 J/분</b>)<br>
+      ⏱ 50웨이브를 클리어한 경우 <b>50웨이브 클리어 시간이 빠를수록</b> 더 높은 순위에 오릅니다!
     </div>
     <div id="rankingListBox"></div>
   </div>
@@ -529,7 +512,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
 const DB_URL = "https://cat-s-adventure-6140a-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 const $ = id => document.getElementById(id);
-window.$ = $; // 전역 안전 보장
+window.$ = $;
 
 const sections = ['home','setting','auth','lobby','inventory','shop','difficulty','game','over'];
 function show(id){ sections.forEach(s => $(s).classList.toggle('hide', s !== id)); }
@@ -551,6 +534,7 @@ function defaultUserData(id, pw){
     id, pw,
     lv: 1, exp: 0, rebirth: 0,
     maxWave: 1,
+    clearTime50: null,
     j: 200, p: 0,
     unlocked: { easy: true, normal: false, hard: false },
     upgrades: { atk: 0, hp: 0, def: 0, spd: 0, rate: 0 },
@@ -567,7 +551,7 @@ function defaultUserData(id, pw){
 }
 
 let currentUser = null;
-let myBestRank = null; // 1~10 or null
+let myBestRank = null;
 
 async function dbGetUser(id){
   const res = await fetch(`${DB_URL}/users/${safeKey(id)}.json`);
@@ -599,7 +583,7 @@ async function dbSaveUser(){
 }
 
 /* =========================================================
-   2. 랭킹 TOP 10 & AFK 1분당 J포인트 보상 시스템
+   2. 랭킹 TOP 10 (50웨이브 스피드런 반영) & AFK 보상 시스템
    ========================================================= */
 let cachedWaveTop10 = [];
 let cachedLevelTop10 = [];
@@ -608,16 +592,24 @@ let currentRankTab = 'wave';
 async function refreshRankings(){
   try {
     const users = await dbGetAllUsers();
-    // 비밀번호는 절대 꺼내지 않고 아이디 및 기록만 추출
     const safeList = users.filter(u => u && u.id).map(u => ({
       id: String(u.id),
       maxWave: Number(u.maxWave || 1),
+      clearTime50: (u.clearTime50 !== undefined && u.clearTime50 !== null) ? Number(u.clearTime50) : null,
       lv: Number(u.lv || 1),
       rebirth: Number(u.rebirth || 0)
     }));
 
     cachedWaveTop10 = [...safeList]
-      .sort((a, b) => b.maxWave - a.maxWave || b.rebirth - a.rebirth || b.lv - a.lv)
+      .sort((a, b) => {
+        if(b.maxWave !== a.maxWave) return b.maxWave - a.maxWave;
+        if(a.maxWave >= 50 && b.maxWave >= 50){
+          const ta = a.clearTime50 !== null ? a.clearTime50 : Infinity;
+          const tb = b.clearTime50 !== null ? b.clearTime50 : Infinity;
+          if(ta !== tb) return ta - tb;
+        }
+        return b.rebirth - a.rebirth || b.lv - a.lv;
+      })
       .slice(0, 10);
 
     cachedLevelTop10 = [...safeList]
@@ -670,7 +662,6 @@ let afkSecondsAcc = 0;
 setInterval(async () => {
   if(!currentUser) return;
   const idleMs = Date.now() - lastActivityTime;
-  // 10초 이상 입력이 없으면 AFK 상태로 간주하여 1분(60초)마다 J코인 지급
   if(idleMs >= 10000){
     afkSecondsAcc += 1;
     if(afkSecondsAcc >= 60){
@@ -704,6 +695,10 @@ function renderRankingList(){
     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}위`;
     const afkAmt = getAfkRewardByRank(rank);
     const isMe = currentUser && entry.id === currentUser.id;
+    const waveRightTxt = (entry.maxWave >= 50 && entry.clearTime50 !== null)
+      ? `WAVE 50 <span style="color:#6ee7b7;font-size:13px">(⏱ ${entry.clearTime50.toFixed(1)}초)</span>`
+      : `WAVE ${entry.maxWave}`;
+
     const div = document.createElement('div');
     div.className = `rank-row ${rank <= 3 ? 'rank-' + rank : ''}`;
     div.innerHTML = `
@@ -715,7 +710,7 @@ function renderRankingList(){
         </div>
       </div>
       <div style="text-align:right">
-        <b style="font-size:16px;color:#fde047">${currentRankTab === 'wave' ? `WAVE ${entry.maxWave}` : `LV.${entry.lv}`}</b>
+        <b style="font-size:16px;color:#fde047">${currentRankTab === 'wave' ? waveRightTxt : `LV.${entry.lv}`}</b>
         <small style="display:block;color:#a5b4fc;font-size:11px">${currentRankTab === 'wave' ? `LV.${entry.lv} (환생 ${entry.rebirth}회)` : `환생 ${entry.rebirth}회 · 최고 ${entry.maxWave}W`}</small>
       </div>
     `;
@@ -826,7 +821,7 @@ const SKINS = {
 };
 
 /* =========================================================
-   4. 정밀 정렬된 네온 블루 고양이 & 흑사병 변형 렌더러
+   4. 16프레임 질주 네온 블루 고양이 렌더러 (이마 줄무늬·눈·수염 정밀 정렬)
    ========================================================= */
 function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId, weaponId, extraState = {}){
   const sk = SKINS[skinId] || SKINS.blue;
@@ -837,7 +832,6 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
   ctx.save();
   ctx.translate(x, y);
 
-  // 공중 점프 중일 때 바닥 그림자 표시
   if(extraState.jumpHeight > 0){
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
@@ -846,7 +840,6 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
     ctx.translate(0, -extraState.jumpHeight);
   }
 
-  // 흑사병 보스 피격 시: 검고 알아볼 수 없는 일그러진 그림자 괴물로 변형
   if(extraState.plagueCorrupted){
     ctx.scale(facing * scale, scale);
     ctx.fillStyle = '#050508';
@@ -865,7 +858,6 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
     }
     ctx.closePath();
     ctx.fill(); ctx.stroke();
-    // 일그러진 보라색 눈점만 희미하게 깜빡임
     ctx.fillStyle = '#a855f7';
     ctx.fillRect(-5 + Math.sin(runPhase*5)*2, -3, 3, 3);
     ctx.fillRect(4 + Math.cos(runPhase*5)*2, 2, 3, 3);
@@ -873,7 +865,7 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
     return;
   }
 
-  // 장착한 백신 무기 (고양이 얼굴을 가리지 않도록 하단 전방에 배치)
+  // 장착한 백신 무기
   if(wep){
     ctx.save();
     ctx.translate(facing * 23 * scale, 10 * scale);
@@ -884,64 +876,77 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
 
   ctx.scale(facing * scale, scale);
 
-  const frame = isMoving ? Math.floor((runPhase * 4) % 8) : 0;
-  const bobY = isMoving ? [0, -2, -4.5, -2.5, 0, -2, -4.5, -2][frame] : Math.sin(runPhase) * -1.2;
-  const bodyStretch = isMoving ? [0, 1.2, 2.8, 1.2, 0, 1.2, 2.8, 1.2][frame] : 0;
+  // 16프레임 역동적 질주 사이클
+  const frame = isMoving ? Math.floor((runPhase * 7.5) % 16) : 0;
+  const bobTable = [0, -1, -2.5, -4, -5.5, -6, -5, -3.5, -1.5, 0, -1.5, -3.5, -5, -4, -2, -0.5];
+  const stretchTable = [0, 0.8, 1.8, 2.8, 3.6, 4.0, 3.2, 2.0, 0.8, 0, 1.0, 2.4, 3.4, 2.8, 1.5, 0.4];
+  const bobY = isMoving ? bobTable[frame] : Math.sin(runPhase) * -1.1;
+  const bodyStretch = isMoving ? stretchTable[frame] : 0;
 
-  // 4각 픽셀 반짝이
-  const spOff = Math.sin(runPhase * 1.5) * 3.5;
+  // 질주 속도 잔상 선 (=)
+  if(isMoving){
+    ctx.strokeStyle = pal.glow;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.65;
+    const lineOff = (frame % 4) * 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-22 - lineOff, 6); ctx.lineTo(-30 - lineOff, 6);
+    ctx.moveTo(-20 - lineOff, 10); ctx.lineTo(-27 - lineOff, 10);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // 4각 픽셀 반짝이 별빛 (✦)
+  const spOff = Math.sin(runPhase * 1.6) * 3.5;
   drawPixelSparkle(ctx, -23, -15 + spOff, 3.8, pal.glow);
-  drawPixelSparkle(ctx, -26, 6 - spOff, 2.8, pal.mid);
+  drawPixelSparkle(ctx, -26, 5 - spOff, 2.8, pal.mid);
   if(isMoving || pal.isHappy){
-    drawPixelSparkle(ctx, -14, -22 - spOff*0.5, 3, '#bae6fd');
+    drawPixelSparkle(ctx, -13, -22 - spOff * 0.5, 3.0, '#bae6fd');
+    drawPixelSparkle(ctx, -16, 13 + spOff * 0.4, 2.4, pal.glow);
   }
 
   ctx.translate(0, bobY);
 
-  // 1. S자 네온 꼬리
-  const tailSwing = isMoving ? [0, 0.16, 0.28, 0.14, -0.05, 0.16, 0.28, 0.1][frame] : Math.sin(runPhase)*0.1;
+  // 1. S자 네온 꼬리 (16프레임 리듬감 있는 웨이브)
+  const tailSwing = isMoving ? Math.sin((frame / 16) * Math.PI * 2) * 0.24 + 0.12 : Math.sin(runPhase) * 0.1;
   ctx.save();
-  ctx.translate(-13, 4);
+  ctx.translate(-13, 3.5);
   ctx.rotate(tailSwing);
   ctx.shadowColor = pal.glow;
-  ctx.shadowBlur = 9;
+  ctx.shadowBlur = 10;
   ctx.strokeStyle = pal.outline;
-  ctx.lineWidth = 9;
+  ctx.lineWidth = 9.2;
   ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-12, -1, -19, -13, -11, -19); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-13, 0, -20, -14, -10, -20); ctx.stroke();
   ctx.strokeStyle = pal.mid;
-  ctx.lineWidth = 5.2;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-12, -1, -19, -13, -11, -19); ctx.stroke();
+  ctx.lineWidth = 5.4;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-13, 0, -20, -14, -10, -20); ctx.stroke();
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.moveTo(-4, -2); ctx.bezierCurveTo(-12, -3, -17, -12, -11, -18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-4, -2); ctx.bezierCurveTo(-12, -3, -18, -13, -10, -19); ctx.stroke();
   ctx.restore();
 
-  // 2. 다리
-  const legAngles = isMoving ? [
-    [-0.18, 0.18, 0.18, -0.18],
-    [-0.45, 0.35, 0.45, -0.35],
-    [-0.75, 0.65, 0.75, -0.65],
-    [-0.35, 0.25, 0.35, -0.25],
-    [0.18, -0.18, -0.18, 0.18],
-    [0.45, -0.35, -0.45, 0.35],
-    [0.75, -0.65, -0.75, 0.65],
-    [0.25, -0.18, -0.25, 0.18]
-  ][frame] : [0, 0, 0, 0];
+  // 2. 뒤쪽 다리 쌍 (16프레임 앞뒤 뻗기 & 오므리기)
+  const tRad = (frame / 16) * Math.PI * 2;
+  const backLegA = isMoving ? Math.sin(tRad) * 0.78 : 0;
+  const frontLegA = isMoving ? Math.sin(tRad + Math.PI * 0.85) * 0.82 : 0;
+  const backLegB = isMoving ? Math.sin(tRad + 0.45) * 0.72 : 0;
+  const frontLegB = isMoving ? Math.sin(tRad + Math.PI * 0.85 + 0.45) * 0.76 : 0;
 
-  drawSpriteLeg(ctx, -8 - bodyStretch*0.25, 9, legAngles[0], pal);
-  drawSpriteLeg(ctx, 6 + bodyStretch*0.25, 9, legAngles[2], pal);
+  drawSpriteLeg(ctx, -8 - bodyStretch * 0.35, 9, backLegA, pal);
+  drawSpriteLeg(ctx, 6 + bodyStretch * 0.35, 9, frontLegA, pal);
 
   // 3. 몸통
   const bGrad = ctx.createLinearGradient(0, -5, 0, 14);
   bGrad.addColorStop(0, pal.top);
-  bGrad.addColorStop(0.5, pal.mid);
+  bGrad.addColorStop(0.52, pal.mid);
   bGrad.addColorStop(1, pal.belly);
   ctx.fillStyle = bGrad;
   ctx.strokeStyle = pal.outline;
   ctx.lineWidth = 2.3;
   ctx.beginPath();
-  ctx.ellipse(-1, 6, 13.5 + bodyStretch, 9 - bodyStretch*0.18, isMoving ? -0.05 : 0, 0, Math.PI*2);
+  ctx.ellipse(-1, 6, 13.5 + bodyStretch, 9 - bodyStretch * 0.16, isMoving ? -0.06 : 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -954,18 +959,24 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
     ctx.fill(); ctx.stroke();
   }
 
-  drawSpriteLeg(ctx, -6 - bodyStretch*0.25, 10, legAngles[1], pal);
-  drawSpriteLeg(ctx, 8 + bodyStretch*0.25, 10, legAngles[3], pal);
+  // 앞쪽 다리 쌍
+  drawSpriteLeg(ctx, -6 - bodyStretch * 0.35, 10, backLegB, pal);
+  drawSpriteLeg(ctx, 8 + bodyStretch * 0.35, 10, frontLegB, pal);
 
-  // 4. 정밀 정렬된 머리 & 귀 & 얼굴
-  const hx = 9 + bodyStretch * 0.4;
+  // 목 주변 보송보송한 깃털 장식
+  ctx.fillStyle = pal.mid;
+  ctx.beginPath();
+  ctx.arc(4, 5, 3.2, 0, Math.PI * 2);
+  ctx.arc(7, 6, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 4. 머리 & 귀 & 얼굴 (치비 비율 & 정밀 정렬 유지)
+  const hx = 9 + bodyStretch * 0.38;
   const hy = -5;
 
-  // 귀를 머리 윤곽선보다 먼저 그려서 이마와 겹침 없이 깔끔하게 연결
   drawSpriteEar(ctx, hx - 6.5, hy - 8.5, -0.24, pal);
   drawSpriteEar(ctx, hx + 6.5, hy - 8.5, 0.24, pal);
 
-  // 둥근 머리 본체
   const hGrad = ctx.createLinearGradient(hx, hy - 12, hx, hy + 11);
   hGrad.addColorStop(0, pal.top);
   hGrad.addColorStop(0.58, pal.mid);
@@ -974,7 +985,7 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
   ctx.strokeStyle = pal.outline;
   ctx.lineWidth = 2.3;
   ctx.beginPath();
-  ctx.ellipse(hx, hy, 13.5, 11.2, 0, 0, Math.PI*2);
+  ctx.ellipse(hx, hy, 13.8, 11.4, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -986,52 +997,51 @@ function drawNeonCat(ctx, x, y, scale, facing, runPhase, isMoving, skinId, hatId
     ctx.stroke();
   }
 
-  // 이마 중앙 흰색 줄무늬 (귀와 눈 사이의 정중앙 상단에만 단정하게 배치)
+  // 이마 중앙 수직 흰색 줄무늬
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(hx + 2.5, hy - 9.5);
-  ctx.lineTo(hx + 3.2, hy - 3.8);
+  ctx.moveTo(hx + 3.2, hy - 10.2);
+  ctx.lineTo(hx + 3.6, hy - 2.0);
   ctx.stroke();
 
-  // 양쪽 눈 (정확히 같은 수평선 hy + 1.5에 배치)
+  // 양쪽 눈 (정확한 수평선 정렬)
   const eyeY = hy + 1.5;
-  const leftEyeX = hx - 0.5;
-  const rightEyeX = hx + 7.2;
+  const leftEyeX = hx - 0.8;
+  const rightEyeX = hx + 7.6;
 
   if(pal.isHappy){
-    // 행복한 고양이 스킨: 웃는 반달 눈 (^ ^)
     ctx.strokeStyle = pal.eye;
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(leftEyeX, eyeY + 1, 2.6, Math.PI, 0); ctx.stroke();
     ctx.beginPath(); ctx.arc(rightEyeX, eyeY + 1, 2.4, Math.PI, 0); ctx.stroke();
   } else {
-    // 네온 고양이 초롱초롱한 세로 타원 눈
     ctx.fillStyle = pal.eye;
-    ctx.beginPath(); ctx.ellipse(leftEyeX, eyeY, 2.2, 3.7, 0, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(rightEyeX, eyeY, 2.0, 3.5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(leftEyeX, eyeY, 2.3, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rightEyeX, eyeY, 2.1, 3.6, 0, 0, Math.PI * 2); ctx.fill();
 
-    // 눈동자 상단 반짝이 하이라이트
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(leftEyeX - 0.5, eyeY - 1.3, 0.95, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(rightEyeX - 0.5, eyeY - 1.2, 0.9, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(leftEyeX - 0.5, eyeY - 1.3, 0.95, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(rightEyeX - 0.5, eyeY - 1.2, 0.9, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 작은 고양이 코 & 입
+  // 작은 코
   ctx.fillStyle = '#f472b6';
   ctx.beginPath();
-  ctx.arc(hx + 3.6, hy + 4.3, 1.1, 0, Math.PI*2);
+  ctx.arc(hx + 3.6, hy + 4.4, 1.05, 0, Math.PI * 2);
   ctx.fill();
 
-  // 볼 바깥쪽 수염 2쌍 (눈을 가리지 않고 바깥 볼에 정돈)
+  // 볼 바깥쪽 '<' 모양 앙증맞은 수염
   ctx.strokeStyle = pal.outline;
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1.5;
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(hx - 4.8, hy + 3.5); ctx.lineTo(hx - 9.2, hy + 2.6);
-  ctx.moveTo(hx - 4.8, hy + 5.8); ctx.lineTo(hx - 9.2, hy + 6.5);
+  ctx.moveTo(hx - 8.2, hy + 2.8);
+  ctx.lineTo(hx - 5.2, hy + 4.3);
+  ctx.lineTo(hx - 8.2, hy + 5.8);
   ctx.stroke();
 
   // 5. 장착 중인 모자
@@ -1052,7 +1062,7 @@ function drawSpriteEar(ctx, x, y, rot, pal){
   ctx.beginPath();
   ctx.moveTo(-4.8, 5); ctx.lineTo(0, -8.5); ctx.lineTo(4.8, 5); ctx.closePath();
   ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fce7f3';
+  ctx.fillStyle = '#bae6fd';
   ctx.beginPath();
   ctx.moveTo(-2.4, 3); ctx.lineTo(0, -4.8); ctx.lineTo(2.4, 3); ctx.closePath();
   ctx.fill();
@@ -1067,7 +1077,7 @@ function drawSpriteLeg(ctx, x, y, angle, pal){
   ctx.strokeStyle = pal.outline;
   ctx.lineWidth = 1.9;
   ctx.beginPath();
-  ctx.roundRect(-2.8, -1, 5.6, 8, 2.8);
+  ctx.roundRect(-2.8, -1, 5.6, 8.2, 2.8);
   ctx.fill(); ctx.stroke();
   ctx.restore();
 }
@@ -1168,13 +1178,13 @@ const STAT_ARCHETYPES = [
   { title:'속사 훈련',   desc:v=>`발사 속도 +${v}%`, fn:(s,m)=>{ s.rate *= Math.max(0.35, 1 - 0.07*m); }, val:m=>Math.round(7*m) },
   { title:'생명력 강화', desc:v=>`최대 체력 +${v} 및 회복`, fn:(s,m)=>{ const a=Math.round(28*m); s.max+=a; s.hp=Math.min(s.max,s.hp+a); }, val:m=>Math.round(28*m) },
   { title:'기동력 향상', desc:v=>`이동 속도 +${v}%`, fn:(s,m)=>{ s.speed *= (1 + 0.06*m); }, val:m=>Math.round(6*m) },
-  { title:'장갑 보강',   desc:v=>`방어력 +${v}`, fn:(s,m)=>{ s.armor += Math.max(1, Math.round(1.5*m)); }, val:m=>Math.max(1, Math.round(1.5*m)) },
+  { title:'장갑 보강',   desc:v=>`방어력 +${v}`, fn:(s,m)=>{ s.armor += Math.max(1, Math.round(2.5*m)); }, val:m=>Math.max(1, Math.round(2.5*m)) },
   { title:'탄속 가속',   desc:v=>`탄환 속도 +${v}%`, fn:(s,m)=>{ s.bspeed *= (1 + 0.12*m); }, val:m=>Math.round(12*m) },
   { title:'거대 탄환',   desc:v=>`탄환 크기 +${v} 및 공격력 +${Math.round(v/2)}`, fn:(s,m)=>{ s.bsize += Math.max(1,Math.round(1.2*m)); s.damage += Math.max(1,Math.round(0.8*m)); }, val:m=>Math.max(1,Math.round(1.2*m)) },
   { title:'자연 치유',   desc:v=>`초당 체력 +${v} 자동 회복`, fn:(s,m)=>{ s.regen += +(0.7*m).toFixed(1); }, val:m=>(0.7*m).toFixed(1) },
   { title:'관통 사격',   desc:v=>`탄환 관통 횟수 +${v}`, fn:(s,m)=>{ s.pierce += Math.max(1, Math.floor(0.7*m)); }, val:m=>Math.max(1, Math.floor(0.7*m)) },
   { title:'고폭탄 탑재', desc:v=>`적중 시 폭발 반경 +${v}`, fn:(s,m)=>{ s.blast += Math.round(18*m); }, val:m=>Math.round(18*m) },
-  { title:'피해 저항',   desc:v=>`받는 모든 피해 ${v}% 감소`, fn:(s,m)=>{ s.reduce = Math.min(0.75, s.reduce + 0.05*m); }, val:m=>Math.round(5*m) },
+  { title:'피해 저항',   desc:v=>`받는 모든 피해 ${v}% 추가 저항`, fn:(s,m)=>{ s.reduce = Math.min(0.75, s.reduce + 0.05*m); }, val:m=>Math.round(5*m) },
   { title:'전투 학살자', desc:v=>`적 처치 시 공격력 +${v} 누적`, fn:(s,m)=>{ s.killDmg += +(0.03*m).toFixed(2); }, val:m=>(0.03*m).toFixed(2) },
   { title:'흡혈 본능',   desc:v=>`적 처치 시 체력 +${v} 회복`, fn:(s,m)=>{ s.vamp += +(0.6*m).toFixed(1); }, val:m=>(0.6*m).toFixed(1) },
   { title:'응급 수혈',   desc:v=>`즉시 체력 ${v}% 회복 및 최대체력 +15`, fn:(s,m)=>{ s.max+=15; s.hp=Math.min(s.max, s.hp + s.max*(0.15*m)); }, val:m=>Math.min(100,Math.round(15*m)) },
@@ -1185,7 +1195,7 @@ const STAT_ARCHETYPES = [
   { title:'보스 슬레이어',desc:v=>`보스 대상 추가 피해 +${v}%`, fn:(s,m)=>{ s.bossMult += 0.15*m; }, val:m=>Math.round(15*m) },
   { title:'광역 충격파', desc:v=>`피격 시 주변 적에게 ${v} 반사 피해`, fn:(s,m)=>{ s.thorns += Math.round(18*m); }, val:m=>Math.round(18*m) },
   { title:'전술 재장전', desc:v=>`공격력 +${v} & 발사속도 +5%`, fn:(s,m)=>{ s.damage+=Math.round(2.5*m); s.rate*=0.95; }, val:m=>Math.round(2.5*m) },
-  { title:'중장갑 슈트', desc:v=>`최대 체력 +${v*10} & 방어 +1`, fn:(s,m)=>{ const h=Math.round(16*m); s.max+=h; s.hp+=h; s.armor+=1; }, val:m=>Math.round(1.6*m) },
+  { title:'중장갑 슈트', desc:v=>`최대 체력 +${v*10} & 방어 +2`, fn:(s,m)=>{ const h=Math.round(16*m); s.max+=h; s.hp+=h; s.armor+=2; }, val:m=>Math.round(1.6*m) },
   { title:'질풍 사격',   desc:v=>`이동속도 +${v}% & 탄환속도 +15%`, fn:(s,m)=>{ s.speed*=(1+0.05*m); s.bspeed*=1.15; }, val:m=>Math.round(5*m) },
   { title:'정밀 급소',   desc:v=>`치명타 배율 +${v}%`, fn:(s,m)=>{ s.critDmg += 0.25*m; }, val:m=>Math.round(25*m) },
   { title:'불사조의 가호',desc:v=>`치명상 시 1회 체력 ${v}% 부활`, fn:(s,m)=>{ s.revive += 1; }, val:m=>Math.min(100,Math.round(20*m)) },
@@ -1395,7 +1405,7 @@ function refreshLobby(){
   const nBtn = $('diffNormal'), hBtn = $('diffHard');
   if(currentUser.unlocked.normal){
     nBtn.disabled = false;
-    nBtn.innerHTML = '🟡<b>보통</b><small>일반 85% · 희귀 13% · 엘리트 2%<br>보스: 리노/코로나/에이즈/메르스/해피 · 보상 x2.4</small>';
+    nBtn.innerHTML = '🟡<b>보통</b><small>일반 85% · 희귀 13% · 엘리트 2%<br>보스: 리노/코로나/에이즈/메르스 (히든 0.1%) · 보상 x2.4</small>';
   } else {
     nBtn.disabled = true;
     nBtn.innerHTML = '🟡<b>보통</b><small>🔒 쉬움 클리어 필요</small>';
@@ -1421,7 +1431,7 @@ $('btnInvToPlay').onclick = () => { refreshLobby(); show('difficulty'); };
 const P_UPGRADES = [
   { key:'atk',  name:'⚔️ 공격력 강화',   desc:lv=>`기본 공격력 +${lv*2} (+2/강)` },
   { key:'hp',   name:'❤️ 최대 체력 강화', desc:lv=>`최대 체력 +${lv*15} (+15/강)` },
-  { key:'def',  name:'🛡️ 방어력 강화',   desc:lv=>`방어력 +${lv*1} (+1/강)` },
+  { key:'def',  name:'🛡️ 방어력 강화',   desc:lv=>`방어력 +${lv*2} (현재 ${Math.round(((lv*2)/(lv*2+100))*100)}% 감소)` },
   { key:'spd',  name:'👟 이동속도 강화', desc:lv=>`이동속도 +${(lv*2.5).toFixed(1)}% (+2.5%/강)` },
   { key:'rate', name:'⚡ 공격속도 강화', desc:lv=>`공격속도 +${Math.round((1 - 1/(1 + lv*0.04))*100)}% (안전 점감)` }
 ];
@@ -1566,7 +1576,7 @@ function renderInvGrid(){
   } else {
     Object.values(SKINS).forEach(sk => {
       const owned = currentUser.skins.includes(sk.id);
-      if(sk.secret && !owned) return; // 시크릿 스킨은 획득 전까지 숨김
+      if(sk.secret && !owned) return;
       const eq = currentUser.equippedSkin === sk.id;
       const card = document.createElement('div');
       card.className = `inv-card ${eq ? 'equipped' : ''}`;
@@ -1620,7 +1630,7 @@ function renderSkinShop(){
   Object.values(SKINS).forEach(sk => {
     if(sk.price === 0 && !sk.secret) return;
     const owned = currentUser.skins.includes(sk.id);
-    if(sk.secret && !owned) return; // 해피 바이러스 조우 전엔 스킨 상점에서 보이지 않음!
+    if(sk.secret && !owned) return;
 
     const card = document.createElement('div');
     card.className = 'skin-shop-card';
@@ -1774,13 +1784,14 @@ function playGachaCutscene(type, results, bestTier, bestColor){
 }
 
 /* =========================================================
-   10. 적 정보 도감 (모달 닫기 오류 완전 해결 + 7종 보스 도감)
+   10. 적 정보 도감 (해피 바이러스: 보통 0.1% 히든 몬스터 표기)
    ========================================================= */
 const ENEMY_CODEX_LIST = [
   { id:'virus_normal',   name:'일반 바이러스 [일반]',   color:'#ffffff', desc:'가장 흔하게 출몰하는 기본 붉은 바이러스입니다.' },
   { id:'virus_rare',     name:'변종 바이러스 [희귀]',   color:'#38bdf8', desc:'파란 등급 바이러스. 일반 개체보다 체력과 공격력이 5배 강합니다.' },
   { id:'virus_elite',    name:'코어 바이러스 [엘리트]', color:'#c084fc', desc:'보라 등급의 위험 개체. 공격력 10배, 체력 25배, 이동속도 1.5배를 지닙니다.' },
   { id:'virus_special',  name:'심연의 바이러스 [특급]', color:'#fda4af', desc:'어려움 난이도에서 극히 드물게 출몰하는 검은색 최상위 개체. 공격력 20배, 체력 250배, 이동속도 2배에 특수 능력을 보유합니다.' },
+  { id:'virus_happy',    name:'🌈 히든 몬스터: 해피 바이러스', color:'#f9a8d4', desc:'[보통 난이도 웨이브당 0.1% 확률 출현] 이속 3배, 대미지 0.1배, 점프 모션 및 받은 피해를 10초간 1/10씩 분할 적용합니다. 목격 시 [행복한 고양이] 시크릿 스킨을 획득합니다!' },
   { id:'spec_fire',      name:'🔥 불 능력 특수 바이러스', color:'#ef4444', desc:'붉은 테두리 바이러스. 접촉 시 5초간 화상 피해를 입히며, 몬스터 공격력에 비례해 화상 피해가 증가합니다.' },
   { id:'spec_lightning', name:'⚡ 번개 능력 특수 바이러스',color:'#38bdf8', desc:'이동속도 1.5배 & 10초마다 자신의 공격력에 비례한 파란 번개 구슬을 발사합니다.' },
   { id:'spec_thorns',    name:'🌿 가시 능력 특수 바이러스',color:'#22c55e', desc:'피격 시 몬스터 공격력에 비례한 가시 피해를 되돌려주며, 특급 개체는 둔화를 겁니다.' },
@@ -1790,7 +1801,7 @@ const ENEMY_CODEX_LIST = [
   { id:'boss_ebola',     name:'🩸 보스: 에볼라 바이러스', color:'#ef4444', desc:'[어려움] 체력 1.5배 & 붉은 오로라. 피격 시 10% 확률로 최대 5단계 감염(초당 피해, 이속·공격력 저하)을 유발하며 처치 후 30초마다 1단계씩 치료됩니다.' },
   { id:'boss_mers',      name:'🏜️ 보스: 메르스 (MERS)',  color:'#fb923c', desc:'[보통 전용] 체력이 3배로 강화된 중장갑 보스입니다.' },
   { id:'boss_plague',    name:'💀 보스: 흑사병',          color:'#a855f7', desc:'[어려움 전용] 체력 2배, 이속 0.5배. 1초마다 검은 바이러스를 발사해 피격 시 캐릭터를 검게 일그러뜨리며, 반경 200 검은 원 진입 시 5초간 5피해 및 0.3초당 공격력을 1씩 깎습니다.' },
-  { id:'boss_happy',     name:'🌈 보스: 해피 바이러스',   color:'#f9a8d4', desc:'[보통 희귀 출현] 이속 3배, 대미지 0.1배, 점프 모션 및 받은 피해를 10초간 1/10씩 분할 적용합니다. 조우 시 [행복한 고양이] 시크릿 스킨을 획득합니다!' }
+  { id:'boss_final',     name:'👑 최종 보스: 오메가 바이러스', color:'#f43f5e', desc:'[50웨이브 최종 보스] 거대한 체구와 일반 보스의 1.5배 체력, 0.2배 이동속도를 지녔으며 해당 난이도의 모든 보스와 함께 강림합니다.' }
 ];
 
 $('btnOpenCodex').onclick = () => {
@@ -1810,7 +1821,6 @@ $('btnOpenCodex').onclick = () => {
   $('modalCodex').classList.remove('hide');
 };
 
-// 모달 닫기 버튼 및 배경 클릭 닫기 이벤트 바인딩
 $('btnCloseCodex').onclick = () => $('modalCodex').classList.add('hide');
 $('btnCloseRates').onclick = () => $('modalGachaRates').classList.add('hide');
 $('btnCloseRanking').onclick = () => $('modalRanking').classList.add('hide');
@@ -1825,7 +1835,7 @@ $('btnLobbyPlay').onclick = () => { refreshLobby(); show('difficulty'); };
 $('btnDiffBack').onclick = () => { refreshLobby(); show('lobby'); };
 
 /* =========================================================
-   11. 인게임 엔진 (7종 보스, 행복한 고양이 점프, 에볼라/흑사병/코로나)
+   11. 인게임 엔진 (LoL 방어력 공식, 50웨이브 타이머/군단, 해피 0.1%)
    ========================================================= */
 const canvas = $('arena'), g = canvas.getContext('2d');
 function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
@@ -1842,7 +1852,6 @@ window.addEventListener('keydown', e => {
   if($('game').classList.contains('hide')) return;
   if(e.key === 'Escape'){ togglePause(); return; }
 
-  // 행복한 고양이 스킨 전용 스페이스바 공중 점프 (5초 쿨타임, 공중 무적)
   if(e.code === 'Space' && alive && !paused && st && st.canJump){
     e.preventDefault();
     if(st.jumpCd <= 0 && st.jumpTimer <= 0){
@@ -1864,7 +1873,7 @@ window.addEventListener('keyup', e => {
 
 let st, round, kills, enemies, bullets, enemyBullets, particles, coinDrops, pickedIds, pickedByTier;
 let pendingChoicesQueue = [], currentChoices = null;
-let elapsed, roundBudget, spawnedCount, spawnClock, boss, paused, alive = false, raf, lastTime, difficulty = 'easy', runExp = 0, runDropCoins = 0;
+let elapsed, roundBudget, spawnedCount, spawnClock, wave50SpawnClock, boss, finalBossRef, paused, alive = false, raf, lastTime, difficulty = 'easy', runExp = 0, runDropCoins = 0;
 
 function initGameStats(){
   const upg = currentUser.upgrades;
@@ -1879,7 +1888,7 @@ function initGameStats(){
 
   const baseHp = (100 + (upg.hp * 15) + wep.hp + (hat?.hp||0) + (sb.maxHp||0)) * rbMult;
   const baseDmg = (10 + (upg.atk * 2) + wep.dmg + (hat?.dmg||0) + (sb.dmg||0)) * rbMult;
-  const baseDef = Math.round(((upg.def || 0) + (hat?.def||0) + (sb.def||0)) * rbMult);
+  const baseDef = Math.round(((upg.def || 0) * 2 + (hat?.def||0) + (sb.def||0)) * rbMult);
   const baseSpd = 240 * (1 + upg.spd * 0.025) * (sb.spdMult||1) * (wb.spdMult||1) * (hb.spdMult||1);
 
   const pRateFactor = 1 / (1 + (upg.rate || 0) * 0.04);
@@ -1914,21 +1923,17 @@ function initGameStats(){
     bulletShape: wep.bulletShape,
     facing: 1, runPhase: 0, isMoving: false,
 
-    // 행복한 고양이 점프 상태
     canJump: !!sb.canJump,
     jumpTimer: 0,
     jumpCd: 0,
 
-    // 일반 불/가시 상태이상
     burnTimer: 0, burnTickClock: 0, burnDmgPerSec: 1,
     slowEffects: [],
 
-    // 에볼라 5단계 감염 상태이상
     ebolaStage: 0,
     ebolaTickClock: 0,
     ebolaCureTimer: 0,
 
-    // 흑사병 상태이상
     plagueCorruptTimer: 0,
     plagueDotTimer: 0,
     plagueDotClock: 0,
@@ -1986,139 +1991,195 @@ const RARITY_DATA = {
   '특급':   { color:'#111827', dmgMult:20, hpMult:250, spdMult:2.0, sizeMult:1.5, codex:'virus_special' }
 };
 
-// 7종 보스몹 데이터 & 난이도별 가중치 풀
+// 보스 6종 (해피 바이러스는 보스에서 제외하여 일반 히든 몬스터로 편입)
 const BOSS_TYPES = {
   rhino:  { id:'rhino',  name:'리노바이러스',     codex:'boss_rhino',  hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#fb7185' },
   corona: { id:'corona', name:'코로나 바이러스',  codex:'boss_corona', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#facc15' },
   hiv:    { id:'hiv',    name:'에이즈 (HIV)',     codex:'boss_hiv',    hpMult:1.0, dmgMult:5.0, spdMult:1.0, color:'#e879f9' },
   ebola:  { id:'ebola',  name:'에볼라 바이러스',  codex:'boss_ebola',  hpMult:1.5, dmgMult:1.0, spdMult:1.0, color:'#ef4444' },
   mers:   { id:'mers',   name:'메르스 (MERS)',    codex:'boss_mers',   hpMult:3.0, dmgMult:1.0, spdMult:1.0, color:'#fb923c' },
-  plague: { id:'plague', name:'흑사병',           codex:'boss_plague', hpMult:2.0, dmgMult:1.0, spdMult:0.5, color:'#3b0764' },
-  happy:  { id:'happy',  name:'해피 바이러스',    codex:'boss_happy',  hpMult:1.0, dmgMult:0.1, spdMult:3.0, color:'#f9a8d4' }
+  plague: { id:'plague', name:'흑사병',           codex:'boss_plague', hpMult:2.0, dmgMult:1.0, spdMult:0.5, color:'#3b0764' }
 };
 
-function pickBossTypeForDifficulty(){
-  let pool = [];
-  if(difficulty === 'easy'){
-    pool = [
-      { type: BOSS_TYPES.rhino, weight: 1.0 },
-      { type: BOSS_TYPES.hiv,   weight: 1.0 }
-    ];
-  } else if(difficulty === 'normal'){
-    // 해피 바이러스는 다른 보스몹 종류보다 1/5(0.2) 확률로 적게 출현
-    pool = [
-      { type: BOSS_TYPES.rhino,  weight: 1.0 },
-      { type: BOSS_TYPES.corona, weight: 1.0 },
-      { type: BOSS_TYPES.hiv,    weight: 1.0 },
-      { type: BOSS_TYPES.mers,   weight: 1.0 },
-      { type: BOSS_TYPES.happy,  weight: 0.2 }
-    ];
-  } else {
-    pool = [
-      { type: BOSS_TYPES.rhino,  weight: 1.0 },
-      { type: BOSS_TYPES.corona, weight: 1.0 },
-      { type: BOSS_TYPES.hiv,    weight: 1.0 },
-      { type: BOSS_TYPES.ebola,  weight: 1.0 },
-      { type: BOSS_TYPES.plague, weight: 1.0 }
-    ];
-  }
-  const totalW = pool.reduce((s, p) => s + p.weight, 0);
-  let r = Math.random() * totalW;
-  for(const p of pool){
-    r -= p.weight;
-    if(r <= 0) return p.type;
-  }
-  return BOSS_TYPES.rhino;
+function getBossTypesForDifficulty(diff){
+  if(diff === 'easy')   return [BOSS_TYPES.rhino, BOSS_TYPES.hiv];
+  if(diff === 'normal') return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.mers];
+  return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.ebola, BOSS_TYPES.plague];
 }
 
-function spawnEnemy(isBoss = false, isFinal = false){
+function pickRandomBossForDifficulty(){
+  const list = getBossTypesForDifficulty(difficulty);
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// 일반 몬스터 소환 (bonusLv: 50웨이브에서 30초마다 +1씩 증가)
+function spawnNormalMonster(bonusLv = 0){
   const dm = getDiffMult();
   const ang = Math.random() * Math.PI * 2;
-  const dist = isBoss ? 440 : (520 + Math.random() * 320);
+  const dist = 520 + Math.random() * 320;
 
-  const minLv = Math.max(1, Math.floor((round - 1) * 0.45) + 1);
-  const maxLv = Math.max(minLv, Math.floor(round * 0.55) + 1);
-  const monLv = isBoss ? Math.max(1, Math.floor(round * 0.6) + 1) : (minLv + Math.floor(Math.random() * (maxLv - minLv + 1)));
-  const lvMult = Math.pow(1.2, monLv - 1);
+  const minLv = Math.max(1, Math.floor((round - 1) * 0.45) + 1) + bonusLv;
+  const maxLv = Math.max(minLv, Math.floor(round * 0.55) + 1) + bonusLv;
+  const monLv = minLv + Math.floor(Math.random() * (maxLv - minLv + 1));
 
-  let rarity = isBoss ? (isFinal ? '특급' : '엘리트') : rollEnemyRarity();
+  // 체력만 1.2^(n-1) 제곱, 대미지는 [1 + 0.2*(n-1)]배
+  const hpLvMult = Math.pow(1.2, monLv - 1);
+  const dmgLvMult = 1 + 0.2 * (monLv - 1);
+
+  const rarity = rollEnemyRarity();
   const rd = RARITY_DATA[rarity];
 
   const specChance = difficulty === 'hard' ? 0.20 : difficulty === 'normal' ? 0.05 : 0.01;
   let specialType = null;
-  if(!isBoss && (rarity === '특급' || Math.random() < specChance)){
+  if(rarity === '특급' || Math.random() < specChance){
     const types = ['fire', 'lightning', 'thorns'];
     specialType = types[Math.floor(Math.random() * types.length)];
   }
 
-  let bType = null;
-  if(isBoss){
-    bType = pickBossTypeForDifficulty();
-    recordSeenEnemy(bType.codex);
+  recordSeenEnemy(rd.codex);
+  if(specialType === 'fire') recordSeenEnemy('spec_fire');
+  if(specialType === 'lightning') recordSeenEnemy('spec_lightning');
+  if(specialType === 'thorns') recordSeenEnemy('spec_thorns');
 
-    // 해피 바이러스 조우 시 시크릿 스킨 '행복한 고양이' 자동 획득!
-    if(bType.id === 'happy' && !currentUser.skins.includes('happy')){
-      currentUser.skins.push('happy');
-      dbSaveUser();
-      toast('🌈 시크릿 보스 [해피 바이러스] 목격! [행복한 고양이] 스킨을 획득했습니다!');
-    }
-  } else {
-    recordSeenEnemy(rd.codex);
-    if(specialType === 'fire') recordSeenEnemy('spec_fire');
-    if(specialType === 'lightning') recordSeenEnemy('spec_lightning');
-    if(specialType === 'thorns') recordSeenEnemy('spec_thorns');
-  }
-
-  // 보스몹 체력 50% 하향 적용 (1440 -> 720, 336 -> 168)
-  let baseHp, baseDmg, baseSpd, baseSize;
-  if(isFinal){
-    baseHp = 720 * dm.hp;
-    baseDmg = 18 * dm.dmg;
-    baseSpd = 68 * dm.spd;
-    baseSize = 46;
-  } else if(isBoss){
-    baseHp = 168 * dm.hp;
-    baseDmg = 12 * dm.dmg;
-    baseSpd = 60 * dm.spd;
-    baseSize = 32;
-  } else {
-    baseHp = 24 * dm.hp;
-    baseDmg = 5 * dm.dmg;
-    baseSpd = 56 * dm.spd;
-    baseSize = 14;
-  }
-
-  const bHpMult = bType ? bType.hpMult : 1.0;
-  const bDmgMult = bType ? bType.dmgMult : 1.0;
-  const bSpdMult = bType ? bType.spdMult : 1.0;
-
-  const finalHp = Math.max(1, Math.round(baseHp * lvMult * rd.hpMult * bHpMult));
-  const finalDmg = Math.max(0.1, baseDmg * lvMult * rd.dmgMult * bDmgMult);
+  const finalHp = Math.max(1, Math.round(24 * dm.hp * hpLvMult * rd.hpMult));
+  const finalDmg = Math.max(0.1, 5 * dm.dmg * dmgLvMult * rd.dmgMult);
   const lightningSpdBonus = (specialType === 'lightning') ? 1.5 : 1.0;
-  const finalSpd = baseSpd * rd.spdMult * lightningSpdBonus * bSpdMult;
-  const finalSize = baseSize * rd.sizeMult;
+  const finalSpd = 56 * dm.spd * rd.spdMult * lightningSpdBonus;
+  const finalSize = 14 * rd.sizeMult;
 
-  const enemyObj = {
+  enemies.push({
     x: st.x + Math.cos(ang)*dist,
     y: st.y + Math.sin(ang)*dist,
     hp: finalHp, max: finalHp,
     dmg: finalDmg, speed: finalSpd, size: finalSize,
     lv: monLv, rarity, special: specialType,
     lightningGauge: 0, fireAuraTick: 0,
-    boss: isBoss, finalBoss: isFinal,
+    boss: false, finalBoss: false,
+    bossType: null,
+    isHappyMonster: false,
+    delayedDots: [],
+    blackShotTimer: 0,
+    jumpPhase: 0,
+    coronaBuffed: false,
+    hitCd: 0
+  });
+}
+
+// 해피 바이러스: 보통 난이도에서만 한 웨이브당 0.1% 확률로 등장하는 히든 일반 몬스터
+function spawnHappyVirusMonster(){
+  const dm = getDiffMult();
+  const ang = Math.random() * Math.PI * 2;
+  const dist = 460;
+  const monLv = Math.max(1, Math.floor(round * 0.6) + 1);
+  const hpLvMult = Math.pow(1.2, monLv - 1);
+  const dmgLvMult = 1 + 0.2 * (monLv - 1);
+
+  recordSeenEnemy('virus_happy');
+  if(!currentUser.skins.includes('happy')){
+    currentUser.skins.push('happy');
+    dbSaveUser();
+    toast('🌈 히든 몬스터 [해피 바이러스] 출현! [행복한 고양이] 시크릿 스킨을 획득했습니다!');
+  } else {
+    toast('🌈 희귀 히든 몬스터 [해피 바이러스]가 출현했습니다!');
+  }
+
+  const finalHp = Math.max(1, Math.round(168 * dm.hp * hpLvMult));
+  const finalDmg = Math.max(0.1, 12 * dm.dmg * dmgLvMult * 0.1);
+  const finalSpd = 60 * dm.spd * 3.0;
+
+  enemies.push({
+    x: st.x + Math.cos(ang)*dist,
+    y: st.y + Math.sin(ang)*dist,
+    hp: finalHp, max: finalHp,
+    dmg: finalDmg, speed: finalSpd, size: 32,
+    lv: monLv, rarity: '희귀', special: null,
+    lightningGauge: 0, fireAuraTick: 0,
+    boss: false, finalBoss: false,
+    bossType: null,
+    isHappyMonster: true,
+    delayedDots: [],
+    blackShotTimer: 0,
+    jumpPhase: 0,
+    coronaBuffed: false,
+    hitCd: 0
+  });
+}
+
+// 일반 보스 소환
+function spawnBossByType(bType, angleOffset = null){
+  const dm = getDiffMult();
+  const ang = angleOffset !== null ? angleOffset : (Math.random() * Math.PI * 2);
+  const dist = 440;
+  const monLv = Math.max(1, Math.floor(round * 0.6) + 1);
+
+  const hpLvMult = Math.pow(1.2, monLv - 1);
+  const dmgLvMult = 1 + 0.2 * (monLv - 1);
+
+  recordSeenEnemy(bType.codex);
+
+  // 보스 기본 체력 168 * dm.hp * hpLvMult * 보스별 배수
+  const finalHp = Math.max(1, Math.round(168 * dm.hp * hpLvMult * bType.hpMult));
+  const finalDmg = Math.max(0.1, 12 * dm.dmg * dmgLvMult * bType.dmgMult);
+  const finalSpd = 60 * dm.spd * bType.spdMult;
+
+  const bossObj = {
+    x: st.x + Math.cos(ang)*dist,
+    y: st.y + Math.sin(ang)*dist,
+    hp: finalHp, max: finalHp,
+    dmg: finalDmg, speed: finalSpd, size: 34,
+    lv: monLv, rarity: '보스', special: null,
+    lightningGauge: 0, fireAuraTick: 0,
+    boss: true, finalBoss: false,
     bossType: bType,
-    delayedDots: [], // 해피 바이러스용 10초 분할 피해 배열
-    blackShotTimer: 0, // 흑사병용 1초 발사 타이머
+    isHappyMonster: false,
+    delayedDots: [],
+    blackShotTimer: 0,
     jumpPhase: 0,
     coronaBuffed: false,
     hitCd: 0
   };
-  enemies.push(enemyObj);
-  return enemyObj;
+  enemies.push(bossObj);
+  return bossObj;
+}
+
+// 50웨이브 최종 보스 소환 (특급 250배 뻥튀기 제거, 일반 보스 체력의 1.5배, 크기 더 큼, 이속 0.2배)
+function spawnFinalBoss(){
+  const dm = getDiffMult();
+  const ang = -Math.PI / 2;
+  const dist = 460;
+  const monLv = Math.max(1, Math.floor(round * 0.6) + 1);
+
+  const hpLvMult = Math.pow(1.2, monLv - 1);
+  const dmgLvMult = 1 + 0.2 * (monLv - 1);
+
+  recordSeenEnemy('boss_final');
+
+  const finalHp = Math.max(1, Math.round(168 * 1.5 * dm.hp * hpLvMult));
+  const finalDmg = Math.max(0.1, 18 * dm.dmg * dmgLvMult);
+  const finalSpd = 60 * 0.2 * dm.spd; // 이동속도 0.2배
+
+  const fObj = {
+    x: st.x + Math.cos(ang)*dist,
+    y: st.y + Math.sin(ang)*dist,
+    hp: finalHp, max: finalHp,
+    dmg: finalDmg, speed: finalSpd, size: 58,
+    lv: monLv, rarity: '최종보스', special: null,
+    lightningGauge: 0, fireAuraTick: 0,
+    boss: true, finalBoss: true,
+    bossType: { id:'final', name:'오메가 최종 바이러스', color:'#f43f5e' },
+    isHappyMonster: false,
+    delayedDots: [],
+    blackShotTimer: 0,
+    jumpPhase: 0,
+    coronaBuffed: false,
+    hitCd: 0
+  };
+  enemies.push(fObj);
+  return fObj;
 }
 
 function startRound(){
-  elapsed = 0; spawnClock = 0; spawnedCount = 0; boss = null;
+  elapsed = 0; spawnClock = 0; wave50SpawnClock = 0; spawnedCount = 0; boss = null; finalBossRef = null;
   st.shield = st.roundShield;
   $('bossbox').classList.add('hide');
 
@@ -2126,35 +2187,57 @@ function startRound(){
     currentUser.maxWave = round;
   }
 
+  // 보통 난이도에서만 한 웨이브당 0.1% 확률로 해피 바이러스 출현
+  if(difficulty === 'normal' && Math.random() < 0.001){
+    spawnHappyVirusMonster();
+  }
+
   const isFinal = (round === 50);
-  const isTenBoss = (round % 10 === 0);
-  const isFiveBoss = (round % 5 === 0 && !isTenBoss);
+  const isTenBoss = (round % 10 === 0 && !isFinal);
+  const isFiveBoss = (round % 5 === 0 && !isTenBoss && !isFinal);
 
   if(isFinal){
+    $('timeLabel').textContent = 'CLEAR TIMER';
     roundBudget = 0;
-    const bObj = spawnEnemy(true, true);
-    boss = { ref: bObj, label: `👑 FINAL BOSS - ${bObj.bossType.name} [특급]` };
+
+    // 1. 최종 보스 소환
+    const fObj = spawnFinalBoss();
+    finalBossRef = fObj;
+    boss = { ref: fObj, label: `👑 FINAL BOSS - 오메가 최종 바이러스 (처치 시 클리어!)` };
     $('bossbox').classList.remove('hide');
     $('bossTitle').textContent = boss.label;
-    playTone(140, 'sawtooth', 0.4, 0.25);
+
+    // 2. 동시에 해당 난이도에 나올 수 있는 모든 종류의 보스몹(해피 바이러스 제외) 동시 소환
+    const allDiffBosses = getBossTypesForDifficulty(difficulty);
+    allDiffBosses.forEach((bt, idx) => {
+      const spreadAng = ((Math.PI * 2) / allDiffBosses.length) * idx;
+      spawnBossByType(bt, spreadAng);
+    });
+
+    playTone(140, 'sawtooth', 0.45, 0.25);
   } else if(isTenBoss){
+    $('timeLabel').textContent = 'TIME';
     roundBudget = 0;
-    const bObj = spawnEnemy(true, false);
-    boss = { ref: bObj, label: `☣️ MEGA BOSS - ${bObj.bossType.name} (ROUND ${round})` };
+    const bt = pickRandomBossForDifficulty();
+    const bObj = spawnBossByType(bt);
+    boss = { ref: bObj, label: `☣️ MEGA BOSS - ${bt.name} (ROUND ${round})` };
     $('bossbox').classList.remove('hide');
     $('bossTitle').textContent = boss.label;
     playTone(170, 'sawtooth', 0.3, 0.2);
   } else if(isFiveBoss){
+    $('timeLabel').textContent = 'TIME';
     roundBudget = 16 + Math.floor(round * 1.6);
-    const bObj = spawnEnemy(true, false);
-    boss = { ref: bObj, label: `🔥 GUARDIAN - ${bObj.bossType.name} (ROUND ${round})` };
+    const bt = pickRandomBossForDifficulty();
+    const bObj = spawnBossByType(bt);
+    boss = { ref: bObj, label: `🔥 GUARDIAN - ${bt.name} (ROUND ${round})` };
     $('bossbox').classList.remove('hide');
     $('bossTitle').textContent = boss.label;
     playTone(210, 'triangle', 0.25, 0.18);
   } else {
+    $('timeLabel').textContent = 'TIME';
     roundBudget = 12 + Math.floor(Math.pow(round, 1.15) * 1.35);
     const initSpawn = Math.min(roundBudget, 5 + Math.floor(round / 3));
-    for(let i=0; i<initSpawn; i++){ spawnEnemy(false); spawnedCount++; }
+    for(let i=0; i<initSpawn; i++){ spawnNormalMonster(0); spawnedCount++; }
   }
 }
 
@@ -2333,7 +2416,6 @@ function shoot(now){
   const baseAng = Math.atan2(target.y - st.y, target.x - st.x);
   playTone(520, 'square', 0.04, 0.05);
 
-  // 에볼라 감염 단계에 따른 공격력 저하 (단계당 -10%)
   const ebolaDmgMult = Math.max(0.1, 1 - st.ebolaStage * 0.10);
   const effectiveDmg = Math.max(1, st.damage * ebolaDmgMult);
 
@@ -2356,11 +2438,15 @@ function shoot(now){
   }
 }
 
+// 롤(LoL) 스타일 방어력 점감 공식: 방어력 ÷ (방어력 + 100)
 function damagePlayer(rawAmount, ignoreArmor = false){
-  // 행복한 고양이 공중 점프 무적 상태 체크
   if(st.jumpTimer > 0) return;
 
-  let dmg = ignoreArmor ? rawAmount : Math.max(1, rawAmount * (1 - st.reduce) - st.armor);
+  const armorReduce = st.armor / (st.armor + 100);
+  let dmg = ignoreArmor
+    ? rawAmount
+    : Math.max(1, rawAmount * (1 - st.reduce) * (1 - armorReduce));
+
   if(st.shield > 0){
     const abs = Math.min(st.shield, dmg);
     st.shield -= abs;
@@ -2369,17 +2455,14 @@ function damagePlayer(rawAmount, ignoreArmor = false){
   st.hp -= dmg;
 }
 
-// 대상 몬스터에게 피해를 입히는 통합 함수 (해피 바이러스 10초 분할 피해 처리 포함)
 function applyDamageToEnemy(e, amount){
-  if(e.boss && e.bossType && e.bossType.id === 'happy'){
-    // 10초에 걸쳐 1초에 1/10씩 피해 적용
+  if(e.isHappyMonster){
     e.delayedDots.push({ perSec: amount / 10, ticksLeft: 10, timer: 0 });
   } else {
     e.hp -= amount;
   }
 }
 
-// 레벨 전체 획득량 20% 낮춤 (0.8 배율)
 function gainKillExp(e){
   const dm = getDiffMult();
   const roundScale = 1 + Math.pow(round, 1.32) * 0.22;
@@ -2403,7 +2486,7 @@ function calcWaveMilestoneJ(reachedWave, won){
   return Math.round(baseJ * dm.coin * rbMult);
 }
 
-async function finishGame(reason, win = false){
+async function finishGame(reason, win = false, wave50Time = null){
   if(!alive) return;
   alive = false;
   cancelAnimationFrame(raf);
@@ -2415,6 +2498,13 @@ async function finishGame(reason, win = false){
   const finalReached = win ? 50 : round;
   if(finalReached > (currentUser.maxWave || 1)){
     currentUser.maxWave = finalReached;
+  }
+
+  // 50웨이브 클리어 시간 랭킹 갱신 (더 빠를수록 최고 기록)
+  if(win && wave50Time !== null){
+    if(currentUser.clearTime50 === null || currentUser.clearTime50 === undefined || wave50Time < currentUser.clearTime50){
+      currentUser.clearTime50 = +wave50Time.toFixed(2);
+    }
   }
 
   let lvUps = 0;
@@ -2458,7 +2548,9 @@ async function finishGame(reason, win = false){
   if(unlockText){ ub.textContent = unlockText; ub.classList.remove('hide'); }
   else { ub.classList.add('hide'); }
 
-  $('endround').textContent = `${finalReached} / 50`;
+  $('endround').textContent = (win && wave50Time !== null)
+    ? `50 / 50 (${wave50Time.toFixed(1)}초)`
+    : `${finalReached} / 50`;
   $('endkills').textContent = kills.toLocaleString();
   $('endexp').textContent = `+${runExp.toLocaleString()} EXP` + (lvUps > 0 ? ` (LV +${lvUps} / P +${lvUps})` : '');
   $('endreward').textContent = `+${totalJ.toLocaleString()} J (웨이브 ${waveJ} + 드랍 ${runDropCoins})`;
@@ -2469,10 +2561,7 @@ async function finishGame(reason, win = false){
 $('btnOverLobby').onclick = () => { refreshLobby(); show('lobby'); };
 
 function advanceRound(){
-  if(round >= 50){
-    finishGame('50라운드 최종 바이러스 보스를 물리치고 살아남았습니다!', true);
-    return;
-  }
+  if(round >= 50) return; // 50웨이브는 오직 최종 보스를 처치해야만 클리어됨
   enqueueRoundAbility();
   round++;
   startRound();
@@ -2482,7 +2571,6 @@ function update(dt, now){
   if(paused) return;
   elapsed += dt;
 
-  // 행복한 고양이 점프 & 쿨타임 업데이트
   if(st.jumpTimer > 0) st.jumpTimer = Math.max(0, st.jumpTimer - dt);
   if(st.jumpCd > 0) st.jumpCd = Math.max(0, st.jumpCd - dt);
   if(st.canJump){
@@ -2501,7 +2589,6 @@ function update(dt, now){
 
   if(st.regen > 0) st.hp = Math.min(st.max, st.hp + st.regen * dt);
 
-  // 1. 일반 불 특수 몬스터 화상 (몬스터 대미지 비례)
   if(st.burnTimer > 0){
     st.burnTimer = Math.max(0, st.burnTimer - dt);
     st.burnTickClock += dt;
@@ -2514,14 +2601,13 @@ function update(dt, now){
     st.burnTickClock = 0;
   }
 
-  // 2. 에볼라 바이러스 5단계 감염 틱 & 보스 처치 후 30초마다 1단계 치료
   const hasAliveEbola = enemies.some(e => e.boss && e.bossType && e.bossType.id === 'ebola' && e.hp > 0);
   if(st.ebolaStage > 0){
     $('ebolaVignette').style.boxShadow = `inset 0 0 ${28 + st.ebolaStage * 16}px rgba(16, 185, 129, ${0.25 + st.ebolaStage * 0.12})`;
     st.ebolaTickClock += dt;
     if(st.ebolaTickClock >= 1.0){
       st.ebolaTickClock -= 1.0;
-      damagePlayer(st.ebolaStage, true); // 1~5단계 초당 1~5 피해
+      damagePlayer(st.ebolaStage, true);
       addParticles(st.x, st.y, '#10b981', 3);
     }
     if(!hasAliveEbola){
@@ -2540,14 +2626,13 @@ function update(dt, now){
     st.ebolaCureTimer = 0;
   }
 
-  // 3. 흑사병 지속 피해 및 변형 타이머
   if(st.plagueCorruptTimer > 0) st.plagueCorruptTimer = Math.max(0, st.plagueCorruptTimer - dt);
   if(st.plagueDotTimer > 0){
     st.plagueDotTimer = Math.max(0, st.plagueDotTimer - dt);
     st.plagueDotClock += dt;
     if(st.plagueDotClock >= 1.0){
       st.plagueDotClock -= 1.0;
-      damagePlayer(1, true); // 5초 동안 총 5 피해 (초당 1 피해)
+      damagePlayer(1, true);
     }
   } else {
     st.plagueDotClock = 0;
@@ -2574,12 +2659,20 @@ function update(dt, now){
     st.runPhase += dt * 2.5;
   }
 
-  if(spawnedCount < roundBudget){
+  // 50웨이브 전용 스폰 규칙: 1초에 5마리(0.2초당 1마리), 타이머 30초마다 소환 몬스터 레벨 +1
+  if(round === 50){
+    wave50SpawnClock += dt;
+    const bonusLv = Math.floor(elapsed / 30);
+    while(wave50SpawnClock >= 0.2){
+      wave50SpawnClock -= 0.2;
+      spawnNormalMonster(bonusLv);
+    }
+  } else if(spawnedCount < roundBudget){
     spawnClock += dt;
     const interval = Math.max(0.18, 1.05 - round * 0.017);
     while(spawnClock >= interval && spawnedCount < roundBudget){
       spawnClock -= interval;
-      spawnEnemy(false);
+      spawnNormalMonster(0);
       spawnedCount++;
     }
   }
@@ -2592,11 +2685,9 @@ function update(dt, now){
     e.x += (dx / dist) * e.speed * dt;
     e.y += (dy / dist) * e.speed * dt;
 
-    // 보스 전용 기믹 업데이트
     if(e.boss && e.bossType){
       const bt = e.bossType.id;
 
-      // 코로나 바이러스: 주변(반경 340) 일반/특수 바이러스 이동속도 2배, 체력 2배 영구 강화
       if(bt === 'corona'){
         for(const other of enemies){
           if(!other.boss && !other.coronaBuffed && Math.hypot(other.x - e.x, other.y - e.y) <= 340){
@@ -2609,7 +2700,6 @@ function update(dt, now){
         }
       }
 
-      // 흑사병: 1초마다 검은색 바이러스 발사 + 반경 200 검은 원 효과
       if(bt === 'plague'){
         e.blackShotTimer += dt;
         if(e.blackShotTimer >= 1.0){
@@ -2617,9 +2707,8 @@ function update(dt, now){
           const bAng = Math.atan2(st.y - e.y, st.x - e.x);
           enemyBullets.push({ x:e.x, y:e.y, vx:Math.cos(bAng)*270, vy:Math.sin(bAng)*270, dmg:e.dmg * 0.4, life:4.5, kind:'plague' });
         }
-        // 반경 200 검은 원 안으로 들어갔을 때 (공중 점프 무적 제외)
         if(dist <= 200 && st.jumpTimer <= 0){
-          st.plagueDotTimer = 5.0; // 5초 동안 5 피해 갱신
+          st.plagueDotTimer = 5.0;
           st.plagueZoneTimeAcc += dt;
           while(st.plagueZoneTimeAcc >= 0.3){
             st.plagueZoneTimeAcc -= 0.3;
@@ -2629,24 +2718,23 @@ function update(dt, now){
           st.plagueZoneTimeAcc = 0;
         }
       }
-
-      // 해피 바이러스: 점프 모션 + 10초 분할 피해(1초에 1/10씩) 적용
-      if(bt === 'happy'){
-        e.jumpPhase += dt * 9;
-        for(const dot of e.delayedDots){
-          dot.timer += dt;
-          if(dot.timer >= 1.0 && dot.ticksLeft > 0){
-            dot.timer -= 1.0;
-            dot.ticksLeft -= 1;
-            e.hp -= dot.perSec;
-            addParticles(e.x, e.y, '#f9a8d4', 2);
-          }
-        }
-        e.delayedDots = e.delayedDots.filter(d => d.ticksLeft > 0);
-      }
     }
 
-    // 특수 몬스터 능력 (몬스터 공격력 e.dmg에 비례해 능력 피해 상승!)
+    // 해피 바이러스 (히든 일반 몬스터): 점프 모션 + 10초 분할 피해 적용
+    if(e.isHappyMonster){
+      e.jumpPhase += dt * 9;
+      for(const dot of e.delayedDots){
+        dot.timer += dt;
+        if(dot.timer >= 1.0 && dot.ticksLeft > 0){
+          dot.timer -= 1.0;
+          dot.ticksLeft -= 1;
+          e.hp -= dot.perSec;
+          addParticles(e.x, e.y, '#f9a8d4', 2);
+        }
+      }
+      e.delayedDots = e.delayedDots.filter(d => d.ticksLeft > 0);
+    }
+
     const scaledAbilityDmg = Math.max(1, Math.round(e.dmg * 0.25));
 
     if(e.special === 'fire' && e.rarity === '특급'){
@@ -2692,7 +2780,6 @@ function update(dt, now){
     e.hitCd = Math.max(0, e.hitCd - dt);
   }
 
-  // 적 탄환 (번개 구슬 & 흑사병 검은 바이러스)
   for(const eb of enemyBullets){
     eb.x += eb.vx * dt;
     eb.y += eb.vy * dt;
@@ -2710,7 +2797,6 @@ function update(dt, now){
   }
   enemyBullets = enemyBullets.filter(eb => eb.life > 0);
 
-  // 아군 백신 탄환 충돌
   for(const b of bullets){
     if(st.home > 0){
       const t = closestEnemy(b.x, b.y);
@@ -2739,7 +2825,6 @@ function update(dt, now){
         b.hitSet.add(e);
         addParticles(b.x, b.y, b.crit ? '#fde047' : b.color, 3);
 
-        // 에볼라 보스 피격 시 10% 확률로 감염 단계 +1 (최대 5단계)
         if(e.boss && e.bossType && e.bossType.id === 'ebola' && Math.random() < 0.10){
           if(st.ebolaStage < 5){
             st.ebolaStage++;
@@ -2747,7 +2832,6 @@ function update(dt, now){
           }
         }
 
-        // 가시 특수 몬스터 피격 반사 (몬스터 대미지에 비례!)
         if(e.special === 'thorns'){
           const thornDmg = Math.max(1, Math.round(e.dmg * 0.25));
           damagePlayer(thornDmg, false);
@@ -2776,14 +2860,20 @@ function update(dt, now){
       st.damage += st.killDmg;
       if(st.vamp > 0) st.hp = Math.min(st.max, st.hp + st.vamp);
       gainKillExp(e);
-      addParticles(e.x, e.y, e.boss && e.bossType ? e.bossType.color : RARITY_DATA[e.rarity].color, e.boss ? 26 : 7);
+      const pCol = e.isHappyMonster ? '#f9a8d4' : (e.boss && e.bossType ? e.bossType.color : RARITY_DATA[e.rarity].color);
+      addParticles(e.x, e.y, pCol, e.boss ? 26 : 7);
 
       if(e.boss){
         spawnBossCoinFountain(e.x, e.y, e.lv);
-        boss = null;
-        $('bossbox').classList.add('hide');
         if(e.finalBoss){
-          setTimeout(() => finishGame('최종 보스 바이러스를 격파했습니다!', true), 900);
+          finalBossRef = null;
+          boss = null;
+          $('bossbox').classList.add('hide');
+          const clearSec = elapsed;
+          finishGame(`50웨이브 최종 보스 [오메가 최종 바이러스]를 ${clearSec.toFixed(1)}초 만에 격파했습니다!`, true, clearSec);
+        } else if(boss && boss.ref === e){
+          boss = null;
+          $('bossbox').classList.add('hide');
         }
       }
       return false;
@@ -2791,7 +2881,6 @@ function update(dt, now){
     return true;
   });
 
-  // 드랍 J코인 흡수 모션
   for(const c of coinDrops){
     c.age += dt;
     c.spin += dt * 8;
@@ -2830,23 +2919,31 @@ function update(dt, now){
     }
   }
 
-  const allCleared = (spawnedCount >= roundBudget) && (enemies.length === 0) && !boss && coinDrops.length === 0;
-  const timeUp = (elapsed >= 30);
-
-  if(alive && (allCleared || timeUp)){
-    advanceRound();
+  // 1~49라운드 진행 판정 (50라운드는 최종 보스 처치 시에만 클리어)
+  if(round < 50){
+    const allCleared = (spawnedCount >= roundBudget) && (enemies.length === 0) && !boss && coinDrops.length === 0;
+    const timeUp = (elapsed >= 30);
+    if(alive && (allCleared || timeUp)){
+      advanceRound();
+    }
   }
 
   const dm = getDiffMult();
   $('round').textContent = `${round} / 50 (${dm.label})`;
-  $('time').textContent = `${Math.max(0, Math.ceil(30 - elapsed))}`;
+  if(round === 50){
+    $('time').textContent = `${elapsed.toFixed(1)}s`;
+  } else {
+    $('time').textContent = `${Math.max(0, Math.ceil(30 - elapsed))}`;
+  }
   $('kills').textContent = kills;
   $('runExp').textContent = `+${runExp}`;
   $('runCoinTxt').textContent = `+${runDropCoins}`;
   $('hptext').textContent = `${Math.ceil(st.hp)} / ${st.max}` + (st.shield > 0 ? ` (+${Math.ceil(st.shield)})` : '');
   $('hpbar').style.width = Math.max(0, (st.hp / st.max) * 100) + '%';
   $('damage').textContent = Math.round(st.damage * Math.max(0.1, 1 - st.ebolaStage * 0.10));
-  $('armorTxt').textContent = st.armor;
+
+  const defPct = Math.round((st.armor / (st.armor + 100)) * 100);
+  $('armorTxt').textContent = `${st.armor} (${defPct}% 감소)`;
 
   const tags = $('statusTags');
   tags.innerHTML = '';
@@ -2874,34 +2971,32 @@ function draw(){
 
   const camX = w / 2 - st.x, camY = h / 2 - st.y;
 
-  // 몬스터 및 보스 렌더링
   for(const e of enemies){
     const ex = e.x + camX;
-    // 해피 바이러스 보스 점프 오프셋
-    const happyJumpY = (e.boss && e.bossType && e.bossType.id === 'happy') ? -Math.abs(Math.sin(e.jumpPhase)) * 24 : 0;
+    const happyJumpY = e.isHappyMonster ? -Math.abs(Math.sin(e.jumpPhase)) * 24 : 0;
     const ey = e.y + camY + happyJumpY;
     if(ex < -250 || ex > w + 250 || ey < -250 || ey > h + 250) continue;
-    const rd = RARITY_DATA[e.rarity];
+    const rd = RARITY_DATA[e.rarity] || { color:'#fb7185' };
 
-    // 보스 전용 오로라 & 특수 장판 렌더링
     if(e.boss && e.bossType){
       const bt = e.bossType.id;
       if(bt === 'ebola'){
-        // 에볼라 바이러스: 빨간색 오로라
         const auraR = e.size + 42 + Math.sin(elapsed * 6) * 6;
         g.beginPath(); g.arc(ex, ey, auraR, 0, Math.PI * 2);
         g.fillStyle = 'rgba(239, 68, 68, 0.16)'; g.fill();
         g.strokeStyle = 'rgba(239, 68, 68, 0.85)'; g.lineWidth = 3; g.stroke();
       } else if(bt === 'plague'){
-        // 흑사병: 반경 200 검은 원 역병 지대
         g.beginPath(); g.arc(ex, ey, 200, 0, Math.PI * 2);
         g.fillStyle = 'rgba(5, 5, 10, 0.45)'; g.fill();
         g.strokeStyle = '#6b21a8'; g.lineWidth = 2.5;
         g.setLineDash([10, 6]); g.stroke(); g.setLineDash([]);
       } else if(bt === 'corona'){
-        // 코로나 바이러스: 주변 강화 황금 파동
         g.beginPath(); g.arc(ex, ey, 340, 0, Math.PI * 2);
         g.strokeStyle = 'rgba(250, 204, 21, 0.25)'; g.lineWidth = 2; g.stroke();
+      } else if(bt === 'final'){
+        const auraR = e.size + 25 + Math.sin(elapsed * 5) * 8;
+        g.beginPath(); g.arc(ex, ey, auraR, 0, Math.PI * 2);
+        g.strokeStyle = 'rgba(244, 63, 94, 0.75)'; g.lineWidth = 4; g.stroke();
       }
     }
 
@@ -2913,8 +3008,11 @@ function draw(){
       g.setLineDash([8, 6]); g.stroke(); g.setLineDash([]);
     }
 
-    // 몸체 색상
-    if(e.boss && e.bossType){
+    if(e.isHappyMonster){
+      g.fillStyle = '#f9a8d4';
+      g.shadowColor = '#f472b6';
+      g.shadowBlur = 16;
+    } else if(e.boss && e.bossType){
       g.fillStyle = e.bossType.color;
       g.shadowColor = e.bossType.color;
       g.shadowBlur = 16;
@@ -2925,7 +3023,6 @@ function draw(){
     g.fillRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
     g.shadowBlur = 0;
 
-    // 코로나 바이러스 버프를 받은 일반 몬스터 황금 테두리
     if(e.coronaBuffed){
       g.strokeStyle = '#facc15'; g.lineWidth = 2.5;
       g.strokeRect(ex - e.size - 2, ey - e.size - 2, e.size * 2 + 4, e.size * 2 + 4);
@@ -2942,36 +3039,35 @@ function draw(){
     } else if(e.special === 'thorns'){
       g.strokeStyle = '#22c55e'; g.shadowColor = '#22c55e'; g.shadowBlur = 12; g.lineWidth = 3.5;
       g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2); g.shadowBlur = 0;
-    } else if(e.rarity !== '일반'){
+    } else if(!e.boss && !e.isHappyMonster && e.rarity !== '일반'){
       g.strokeStyle = rd.color; g.lineWidth = 2.5;
       g.strokeRect(ex - e.size, ey - e.size, e.size * 2, e.size * 2);
     }
 
-    // 이름표 및 몬스터/보스 머리 위 체력바 표시
     g.font = 'bold 11px sans-serif'; g.textAlign = 'center';
     const labelY = ey - e.size - 13;
     const specIcon = e.special === 'fire' ? '🔥' : e.special === 'lightning' ? '⚡' : e.special === 'thorns' ? '🌿' : '';
-    const tagText = e.boss && e.bossType
-      ? `👑 ${e.bossType.name} (Lv.${e.lv})`
-      : `${specIcon}Lv.${e.lv} ${e.rarity}${e.coronaBuffed ? ' [강화]' : ''}`;
+    const tagText = e.isHappyMonster
+      ? `🌈 해피 바이러스 (Lv.${e.lv})`
+      : (e.boss && e.bossType
+        ? `👑 ${e.bossType.name} (Lv.${e.lv})`
+        : `${specIcon}Lv.${e.lv} ${e.rarity}${e.coronaBuffed ? ' [강화]' : ''}`);
 
-    if(e.rarity === '특급' || e.boss){
+    if(e.rarity === '특급' || e.boss || e.isHappyMonster){
       g.strokeStyle = '#090d16'; g.lineWidth = 3; g.strokeText(tagText, ex, labelY);
-      g.fillStyle = e.boss && e.bossType ? e.bossType.color : '#fda4af';
+      g.fillStyle = e.isHappyMonster ? '#f9a8d4' : (e.boss && e.bossType ? e.bossType.color : '#fda4af');
       g.fillText(tagText, ex, labelY);
     } else {
       g.fillStyle = rd.color; g.fillText(tagText, ex, labelY);
     }
 
-    // 일반몹 & 보스몹 모두 머리 위에 체력바 표시!
     const barH = e.boss ? 6 : 4;
     g.fillStyle = 'rgba(0,0,0,0.75)';
     g.fillRect(ex - e.size, ey - e.size - 8, e.size * 2, barH);
-    g.fillStyle = e.boss ? '#f43f5e' : (rd.color === '#111827' ? '#a855f7' : rd.color);
+    g.fillStyle = e.isHappyMonster ? '#f472b6' : (e.boss ? '#f43f5e' : (rd.color === '#111827' ? '#a855f7' : rd.color));
     g.fillRect(ex - e.size, ey - e.size - 8, (e.size * 2) * Math.max(0, e.hp / e.max), barH);
   }
 
-  // 드랍된 황금 J코인
   for(const c of coinDrops){
     const cx = c.x + camX, cy = c.y + camY;
     const scaleX = Math.max(0.25, Math.abs(Math.cos(c.spin)));
@@ -2988,7 +3084,6 @@ function draw(){
     g.restore();
   }
 
-  // 적 투사체 (번개 구슬 & 흑사병 검은 바이러스)
   for(const eb of enemyBullets){
     const bx = eb.x + camX, by = eb.y + camY;
     if(eb.kind === 'plague'){
@@ -3004,7 +3099,6 @@ function draw(){
     }
   }
 
-  // 아군 백신 탄환
   for(const b of bullets){
     const bx = b.x + camX, by = b.y + camY;
     g.fillStyle = b.crit ? '#fde047' : b.color;
@@ -3032,7 +3126,6 @@ function draw(){
   }
   g.globalAlpha = 1;
 
-  // 플레이어 고양이 렌더링 (공중 점프 높이 & 흑사병 변형 상태 반영)
   const jumpHeight = st.jumpTimer > 0 ? Math.sin((st.jumpTimer / 0.90) * Math.PI) * 52 : 0;
   drawNeonCat(
     g, w / 2, h / 2, 1.35, st.facing, st.runPhase, st.isMoving,
