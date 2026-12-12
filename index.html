@@ -238,7 +238,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         <hr style="border-color:#26465c;margin:14px 0">
         <h3 style="margin:0 0 6px;color:#c084fc">♻️ 환생 시스템</h3>
         <p style="font-size:12px;color:#9cc2d6;margin:0 0 10px;line-height:1.4">
-          <b>Lv.25 이상</b> 달성 시 환생할 수 있습니다. 레벨이 1로 초기화되는 대신 <b>환생 1회당 모든 기본 능력치 +25%, J/EXP 획득량 +20%</b>가 영구 누적됩니다! (장비·P강화 유지)
+          <b>Lv.30</b>부터 환생 가능 (환생할 때마다 요구 레벨 +5). 레벨과 <b>P강화가 초기화</b>되는 대신 <b>환생 1회당 EXP +20%, 체력 +10%, 대미지 +10%</b>가 영구 누적! (1환생: 뽑기 / 2환생: 장비 강화 해금)
         </p>
         <button class="gold-btn" id="btnRebirth" style="width:100%">✨ 환생하기 (Lv.25 필요)</button>
       </div>
@@ -295,6 +295,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
       <div class="row" style="margin-bottom:10px">
         <button id="btnShopTabGacha" class="primary" style="padding:12px 32px;font-size:17px" onclick="switchShopTab('gacha')">🎰 장비 뽑기</button>
         <button id="btnShopTabSkin" style="padding:12px 32px;font-size:17px" onclick="switchShopTab('skin')">🐱 스킨 상점</button>
+        <button id="btnShopTabShadow" class="hide" style="padding:12px 32px;font-size:17px" onclick="switchShopTab('shadow')">🌑 그림자 상점</button>
       </div>
 
       <div id="shopGachaView" style="display:flex;flex-direction:column;align-items:center;width:100%">
@@ -324,6 +325,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
         </div>
       </div>
 
+      <div id="shopShadowView" class="hide" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
       <div id="shopSkinView" class="hide" style="width:100%;display:flex;flex-direction:column;align-items:center">
         <p style="color:#9cc2d6;margin:4px 0">클리어 화폐(<b>J</b>)로 특별한 고양이 스킨을 영구 해금하세요! (시크릿 스킨은 특수 조건 달성 시 공개)</p>
         <div class="skin-shop-grid" id="skinShopGrid"></div>
@@ -444,7 +446,7 @@ input[type=range]{accent-color:#47c8ff;width:100%}
     <canvas id="gachaAnimCanvas" width="460" height="240" style="background:#070e18;border-radius:16px;border:1px solid #2c4e63"></canvas>
     <div id="gachaResultGrid" class="item-grid hide" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:12px;text-align:left"></div>
     <div style="margin-top:14px">
-      <button id="btnCloseGachaAnim" class="primary hide" style="padding:12px 36px;font-size:16px">획득 완료! 확인</button>
+      <button id="btnGachaAgain" class="gold-btn hide" style="padding:12px 28px;font-size:16px;margin-right:8px">🔁 다시 뽑기</button><button id="btnCloseGachaAnim" class="primary hide" style="padding:12px 36px;font-size:16px">확인</button>
     </div>
   </div>
 </div>
@@ -496,12 +498,13 @@ input[type=range]{accent-color:#47c8ff;width:100%}
     </div>
     <div class="tier-group" style="font-size:12px;color:#fde047">
       💡 <b>랭킹 AFK 특전:</b> 랭킹 TOP 10에 진입한 플레이어는 AFK 상태일 때 1분마다 자동으로 J 포인트를 획득합니다! (<b>1등: 5 J/분 · 2등: 3 J/분 · 3등: 2 J/분 · 4~10등: 1 J/분</b>)<br>
-      ⏱ 50웨이브를 클리어한 경우 <b>50웨이브 클리어 시간이 빠를수록</b> 더 높은 순위에 오릅니다!
+      ⏱ 순위: <b>높은 난이도 → 높은 웨이브</b> 순, 50웨이브 클리어자는 <b>플레이 타임이 빠를수록</b> 상위!
     </div>
     <div id="rankingListBox"></div>
   </div>
 </div>
 
+<div id="modalEnhance" class="modal-bg hide"><div class="modal" style="width:min(94%,460px)"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="enhTitle" style="margin:0;color:#fcd34d">강화</h2><button id="btnCloseEnh" style="padding:6px 14px">✕</button></div><div id="enhBody" style="margin:14px 0;line-height:1.8;font-size:14px"></div><button class="gold-btn" id="btnDoEnh" style="width:100%">🔨 강화하기</button></div></div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -525,6 +528,198 @@ function toast(msg){
   t._tid = setTimeout(()=> t.classList.remove('show'), 2800);
 }
 
+const BOSS_BASE_HP = 1680;   // 보스 기본 체력 (기존 168 의 10배)
+const DN = ['쉬움','보통','어려움'];
+function fmtTime(s){ s = Math.round(s); return s < 60 ? `${s}초` : `${Math.floor(s/60)}분 ${s%60}초`; }
+function armorMult(a){ return Math.pow(0.8, Math.max(0, a - 1)); }          // 받는 피해 = 100 × 0.8^(방어-1) %
+function pCost(lv){ return Math.floor(lv / 5) + 1; }                         // P강화: 5렙마다 비용 +1
+function rbReq(){ return 30 + 5 * (currentUser.rebirth || 0); }              // 환생 요구 레벨
+let lastGacha = null, enhTarget = null;
+const ENH_BASE = {'일반':10,'희귀':20,'레어':30,'에픽':40,'전설':50,'신화':100};
+const ENH_RATE = {'일반':0.8,'희귀':0.8,'레어':0.8,'에픽':0.7,'전설':0.7,'신화':0.5};
+const ENH_SPECIAL = { w:{5:{pierce:1},10:{shots:1},15:{blast:60,crit:0.1}}, h:{5:{def:2},10:{regen:1.5},15:{revive:1}} };
+const ENH_TXT = { w:{5:'관통 +1',10:'동시 발사 +1발',15:'폭발 반경 +60 · 치명타 +10%'}, h:{5:'방어력 +2',10:'초당 재생 +1.5',15:'치명상 시 1회 부활'} };
+function enhLv(id){ return id ? ((currentUser.enh || {})[id] || 0) : 0; }
+function enhCost(tier, lv){ return Math.round(ENH_BASE[tier] * Math.pow(1.2, lv)); }
+function enhRate(tier, lv){ return ENH_RATE[tier] * Math.pow(0.9, lv); }   // 레벨당 성공확률 x0.9
+function mergeSc(a, b){ const r = {...(a||{})}; for(const k in (b||{})) r[k] = (r[k]||0) + b[k]; return r; }
+function enhInfo(id){ const lv = enhLv(id); let sc = {}; [5,10,15].forEach(n => { if(lv >= n) sc = mergeSc(sc, ENH_SPECIAL[id[0]][n]); }); return {lv, sc}; }
+function enhHtml(it){
+  return (currentUser.rebirth || 0) >= 2
+    ? `<button class="gold-btn" style="padding:5px 8px;font-size:11px;margin-top:4px" onclick="event.stopPropagation();openEnhance('${it.id}')">🔨 강화</button>` : '';
+}
+window.openEnhance = id => {
+  const it = WEAPONS[id] || HATS[id];
+  if(!it) return;
+  enhTarget = it; renderEnhance();
+  $('modalEnhance').classList.remove('hide');
+};
+function renderEnhance(){
+  const it = enhTarget, lv = enhLv(it.id), kind = it.id[0], maxed = lv >= 15;
+  $('enhTitle').textContent = `🔨 ${it.name} +${lv}`;
+  const eff = kind === 'w' ? `레벨당 대미지 +10% (현재 +${lv*10}%)` : `레벨당 대미지 -10% (현재 -${lv*10}%)`;
+  const rows = [5,10,15].map(n => `<div style="color:${lv >= n ? '#6ee7b7' : '#8bb0c4'}">Lv.${n} 특수 능력: ${ENH_TXT[kind][n]}</div>`).join('');
+  $('enhBody').innerHTML = `<div>${eff}</div>${rows}<hr style="border-color:#26465c">` + (maxed
+    ? '<b style="color:#fde047">MAX (15렙)</b>'
+    : `<div>성공 확률 <b style="color:#7ce0ff">${(enhRate(it.tier, lv) * 100).toFixed(1)}%</b> · 비용 <b style="color:#fde047">🟡 ${enhCost(it.tier, lv).toLocaleString()} J</b></div>`);
+  $('btnDoEnh').disabled = maxed || currentUser.j < enhCost(it.tier, lv);
+}
+$('btnDoEnh').onclick = async () => {
+  const it = enhTarget, lv = enhLv(it.id);
+  if(lv >= 15) return;
+  const c = enhCost(it.tier, lv);
+  if(currentUser.j < c) return;
+  currentUser.j -= c;
+  if(Math.random() < enhRate(it.tier, lv)){
+    currentUser.enh[it.id] = lv + 1;
+    playTone(880, 'triangle', 0.25, 0.2);
+    toast(`✨ 강화 성공! +${lv + 1}` + ([5,10,15].includes(lv + 1) ? ' · 특수 능력 해금!' : ''));
+  } else {
+    playTone(130, 'sawtooth', 0.25, 0.2);
+    toast('💥 강화 실패...');
+  }
+  await dbSaveUser(); refreshInventory(); renderEnhance();
+};
+$('btnCloseEnh').onclick = () => $('modalEnhance').classList.add('hide');
+
+// 랭킹 기록: 난이도 > 웨이브 > (50웨이브는) 빠른 시간
+function recordBest(w, t){
+  const d = {easy:0, normal:1, hard:2}[difficulty] ?? 0;
+  const nb = { d, w, t: w >= 50 ? t : null };
+  const b = currentUser.best;
+  const better = !b || nb.d > b.d || (nb.d === b.d && (nb.w > b.w || (nb.w === b.w && nb.w >= 50 && (b.t == null || nb.t < b.t))));
+  if(better) currentUser.best = nb;
+  if(w > (currentUser.maxWave || 1)) currentUser.maxWave = w;
+}
+// 중간 나가기 정산 (획득 EXP + J 코인 반영)
+async function settleQuit(){
+  recordBest(round, +runTime.toFixed(2));
+  let up = 0;
+  currentUser.exp += runExp;
+  while(currentUser.exp >= expNeeded(currentUser.lv)){ currentUser.exp -= expNeeded(currentUser.lv); currentUser.lv++; currentUser.p++; up++; }
+  const j = calcWaveMilestoneJ(round, false) + runDropCoins;
+  currentUser.j += j;
+  await dbSaveUser(); await refreshRankings();
+  toast(`🏠 중도 퇴장 정산: +${runExp} EXP · +${j} J` + (up ? ` · LV +${up}` : ''));
+}
+
+/* ===== 인첸트 / 그림자 상점 ===== */
+const EC = { '일반':'#cbd5e1', '희귀':'#4ade80', '레어':'#38bdf8', '신급':'#fb7185' };
+const ENCHANTS = [
+ ['igg4','일반','IgG4',n=>`방어력 +${n}`,(s,n)=>{s.armor+=n;}],
+ ['igm','일반','IgM',n=>`공격력 +${20*n}`,(s,n)=>{s.damage+=20*n;}],
+ ['iga','일반','IgA',n=>`최대 체력 +${15*n}`,(s,n)=>{s.max+=15*n;s.hp+=15*n;}],
+ ['igd','일반','IgD',n=>`이동속도 +${n}%`,(s,n)=>{s.speed*=1+0.01*n;}],
+ ['ige','일반','IgE',n=>`치명타 확률 +${0.5*n}%`,(s,n)=>{s.crit+=0.005*n;}],
+ ['c3','일반','C3 보체',n=>`매 라운드 보호막 +${5*n}`,(s,n)=>{s.roundShield+=5*n;s.shield+=5*n;}],
+ ['tnf','일반','TNF-α',n=>`발사 속도 +${n}%`,(s,n)=>{s.rate*=Math.max(0.3,1-0.01*n);}],
+ ['il6','일반','IL-6',n=>`초당 체력 재생 +${(0.2*n).toFixed(1)}`,(s,n)=>{s.regen+=0.2*n;}],
+ ['cd4','일반','CD4',n=>`EXP 획득 +${2*n}%`,(s,n)=>{s.expMult+=0.02*n;}],
+ ['cd8','일반','CD8',n=>`탄환 속도 +${2*n}%`,(s,n)=>{s.bspeed*=1+0.02*n;}],
+ ['ifng','희귀','IFN-γ',n=>`공격력 +${50*n}`,(s,n)=>{s.damage+=50*n;}],
+ ['nk','희귀','NK 세포',n=>`최대 체력 +${80*n}`,(s,n)=>{s.max+=80*n;s.hp+=80*n;}],
+ ['mac','희귀','대식세포',n=>`처치 시 체력 +${(0.5*n).toFixed(1)}`,(s,n)=>{s.vamp+=0.5*n;}],
+ ['tcell','희귀','T 세포',n=>`치명타 확률 +${2*n}%`,(s,n)=>{s.crit+=0.02*n;}],
+ ['bcell','희귀','B 세포',n=>`폭발 반경 +${10*n}`,(s,n)=>{s.blast+=10*n;}],
+ ['perf','희귀','퍼포린',n=>`보스 피해 +${3*n}%`,(s,n)=>{s.bossMult+=0.03*n;}],
+ ['igg1','희귀','IgG1',n=>`방어력 +${3*n}`,(s,n)=>{s.armor+=3*n;}],
+ ['gran','희귀','그랜자임',n=>`발사 속도 +${3*n}%`,(s,n)=>{s.rate*=Math.max(0.3,1-0.03*n);}],
+ ['il2','희귀','IL-2',n=>`초당 체력 재생 +${n}`,(s,n)=>{s.regen+=n;}],
+ ['mhc','희귀','MHC',n=>`유도 추적력 +${(0.5*n).toFixed(1)}`,(s,n)=>{s.home+=0.5*n;}],
+ ['fire','레어','fire',n=>`적중 시 3초간 화염: ${(0.1/n).toFixed(3)}초마다 공격력 10% 피해`,null,'#ef4444'],
+ ['slow','레어','slow',n=>`적중 시 5초간 이동속도 -${30+n}% (중첩 불가)`],
+ ['chain','레어','연쇄 번개',n=>`적중 시 ${5*n}% 확률로 주변 적에게 공격력 50% 피해`],
+ ['leech','레어','생체 흡수',n=>`적중 시 체력 +${(0.2*n).toFixed(1)}`],
+ ['fortune','레어','행운의 코인',n=>`적 처치 시 J 코인 +${n}`],
+ ['arcx','신급','ARCADIUM-X',n=>`${Math.round(Math.min(1,0.1+0.01*n)*100)}% 확률로 초월적 피해(일반 피해 100배)`],
+ ['zero','신급','ZERO THREAT',n=>`일반 몬스터 ${10+n}% 확률 즉사`]
+].map(a => ({ id:a[0], tier:a[1], name:a[2], desc:a[3], fn:a[4], color:a[5] || EC[a[1]] }));
+const ENCH_BY_ID = Object.fromEntries(ENCHANTS.map(e => [e.id, e]));
+let altarSel = null, altarRes = [], shadowTick = 0;
+const shadowOpen = () => (currentUser.rebirth || 0) >= 5 && (currentUser.shadowUntil || 0) > Date.now();
+const itemName = (k, id) => (k === 'w' ? WEAPONS : k === 'h' ? HATS : SKINS)[id].name;
+function enchTotals(){
+  const u = currentUser, T = {};
+  [['w', u.equippedWeapon], ['h', u.equippedHat], ['s', u.equippedSkin]].forEach(([k, id]) => {
+    const bag = id ? (u.ench || {})[k + ':' + id] : null;
+    for(const e in (bag || {})) T[e] = (T[e] || 0) + bag[e];
+  });
+  return T;
+}
+function applyEnchants(){
+  const T = enchTotals(); st.ench = T;
+  ENCHANTS.forEach(e => { if(T[e.id] && e.fn) e.fn(st, T[e.id]); });
+}
+function onEnchantHit(b, e){
+  const T = st.ench || {};
+  if(T.zero && !e.boss && Math.random() < (10 + T.zero) / 100) e.hp = 0;
+  if(T.arcx && Math.random() < Math.min(1, 0.1 + 0.01 * T.arcx)){ applyDamageToEnemy(e, b.damage * 99); addParticles(e.x, e.y, '#fb7185', 10); }
+  if(T.fire) e.burn = { t:3, acc:0, iv:Math.max(0.02, 0.1 / T.fire), dmg:st.damage * 0.1 };
+  if(T.slow){ e.slowT = 5; e.slowPct = Math.min(0.9, (30 + T.slow) / 100); }
+  if(T.leech) st.hp = Math.min(st.max, st.hp + 0.2 * T.leech);
+  if(T.chain && Math.random() < Math.min(1, 0.05 * T.chain)){
+    const z = enemies.find(o => o !== e && o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 180);
+    if(z){ applyDamageToEnemy(z, st.damage * 0.5); addParticles(z.x, z.y, '#7dd3fc', 4); }
+  }
+}
+function enchHtml(k, it){
+  const bag = (currentUser.ench || {})[k + ':' + it.id];
+  if(!bag || !Object.keys(bag).length) return '';
+  const txt = Object.entries(bag).map(([id, n]) => `<span style="color:${ENCH_BY_ID[id].color}">${ENCH_BY_ID[id].name} Lv.${n}</span>`).join(' · ');
+  return `<small style="font-size:10px;line-height:1.5">${txt}</small><button style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();resetEnchant('${k}','${it.id}')">♻ 인첸트 초기화</button>`;
+}
+window.resetEnchant = async (k, id) => {
+  if(!confirm('이 장비의 인첸트를 모두 삭제합니다. (코인 환불 없음) 진행할까요?')) return;
+  delete currentUser.ench[k + ':' + id];
+  await dbSaveUser(); refreshInventory(); toast('♻ 인첸트가 초기화되었습니다.');
+};
+function rollEnchant(){
+  const T = (currentUser.rebirth || 0) >= 10 ? [['일반',70],['희귀',20],['레어',9.9],['신급',0.1]] : [['일반',80],['희귀',15],['레어',5]];
+  let r = Math.random() * 100, acc = 0, tier = T[0][0];
+  for(const [t, p] of T){ acc += p; if(r < acc){ tier = t; break; } }
+  const list = ENCHANTS.filter(e => e.tier === tier);
+  return list[Math.floor(Math.random() * list.length)];
+}
+window.altarPick = (k, id) => { altarSel = { k, id }; renderShadow(); };
+window.doEnchant = async n => {
+  if(!altarSel) return toast('제단에 올릴 장비를 먼저 선택하세요!');
+  if(currentUser.j < 500 * n) return toast(`J 코인이 부족합니다! (필요: ${500 * n} J)`);
+  currentUser.j -= 500 * n;
+  const key = altarSel.k + ':' + altarSel.id;
+  const bag = currentUser.ench[key] = currentUser.ench[key] || {};
+  altarRes = [];
+  for(let i = 0; i < n; i++){ const e = rollEnchant(); bag[e.id] = (bag[e.id] || 0) + 1; altarRes.push(e); }
+  playTone(700, 'triangle', 0.25, 0.2);
+  await dbSaveUser(); refreshShop(); renderShadow();
+};
+function renderShadow(){
+  if(!shadowOpen()){ switchShopTab('skin'); return; }
+  const u = currentUser, sel = altarSel;
+  const mk = (k, ids) => [...new Set(ids)].filter(id => id !== 'happy').map(id => `<button style="padding:6px 10px;font-size:12px;margin:3px" onclick="altarPick('${k}','${id}')">${itemName(k, id)}</button>`).join('');
+  const bag = sel ? (u.ench[sel.k + ':' + sel.id] || {}) : {};
+  const bagTxt = Object.entries(bag).map(([id, n]) => `<div style="color:${ENCH_BY_ID[id].color};font-size:12px">${ENCH_BY_ID[id].name} Lv.${n} — ${ENCH_BY_ID[id].desc(n)}</div>`).join('') || '<div style="color:#8bb0c4;font-size:12px">인첸트 없음</div>';
+  const resTxt = altarRes.map(e => `<span style="color:${e.color};font-weight:800">[${e.tier}] ${e.name}</span>`).join(' · ');
+  $('shopShadowView').innerHTML = `
+    <h3 style="margin:4px 0;color:#c084fc">🌑 그림자 상점 · 남은 시간 <span id="shadowTimer">${fmtTime((u.shadowUntil - Date.now()) / 1000)}</span></h3>
+    <div class="glass-box" style="min-width:340px;max-width:620px;margin-bottom:10px">
+      <div style="width:150px;height:150px;border:3px dashed #a855f7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-weight:900;padding:12px;box-shadow:0 0 30px rgba(168,85,247,.35)">${sel ? itemName(sel.k, sel.id) : '제단 (아래 장비를 클릭)'}</div>
+      ${bagTxt}
+      <div class="row" style="margin:10px 0"><button class="gold-btn" onclick="doEnchant(1)">🔮 인첸트 (🟡 500 J)</button><button class="primary" onclick="doEnchant(10)">10회 (🟡 5,000 J)</button></div>
+      <div style="font-size:13px;line-height:1.6">${resTxt}</div>
+      <small style="color:#8bb0c4">확률: ${(u.rebirth || 0) >= 10 ? '일반 70% · 희귀 20% · 레어 9.9% · 신급 0.1%' : '일반 80% · 희귀 15% · 레어 5%'} · 행복한 고양이는 불가</small>
+    </div>
+    <div class="glass-box" style="max-width:820px;text-align:left"><b>🔫 무기</b><br>${mk('w', u.weapons)}<br><b>🎩 모자</b><br>${mk('h', u.hats)}<br><b>🐱 스킨</b><br>${mk('s', u.skins)}</div>`;
+}
+setInterval(() => {
+  if(!currentUser) return;
+  const open = shadowOpen();
+  $('btnShopTabShadow').classList.toggle('hide', !open);
+  const t = $('shadowTimer'); if(t && open) t.textContent = fmtTime((currentUser.shadowUntil - Date.now()) / 1000);
+  if(!open && !$('shopShadowView').classList.contains('hide')) switchShopTab('skin');
+  if((currentUser.rebirth || 0) >= 5 && !open){
+    if(++shadowTick >= 60){ shadowTick = 0; if(Math.random() < 0.01){ currentUser.shadowUntil = Date.now() + 300000; dbSaveUser(); toast('🌑 그림자 상점이 5분간 열렸습니다!'); } }
+  } else shadowTick = 0;
+}, 1000);
 function safeKey(str){
   return encodeURIComponent(str.trim()).replace(/\./g, '%2E');
 }
@@ -534,7 +729,7 @@ function defaultUserData(id, pw){
     id, pw,
     lv: 1, exp: 0, rebirth: 0,
     maxWave: 1,
-    clearTime50: null,
+    clearTime50: null, best: null, enh: {}, ench: {},
     j: 200, p: 0,
     unlocked: { easy: true, normal: false, hard: false },
     upgrades: { atk: 0, hp: 0, def: 0, spd: 0, rate: 0 },
@@ -594,15 +789,15 @@ async function refreshRankings(){
     const users = await dbGetAllUsers();
     const safeList = users.filter(u => u && u.id).map(u => ({
       id: String(u.id),
-      maxWave: Number(u.maxWave || 1),
-      clearTime50: (u.clearTime50 !== undefined && u.clearTime50 !== null) ? Number(u.clearTime50) : null,
+      maxWave: Number(u.maxWave || 1), best: u.best || { d:0, w:Number(u.maxWave || 1), t:null },
+      clearTime50: (u.best && u.best.w >= 50 && u.best.t != null) ? Number(u.best.t) : null,
       lv: Number(u.lv || 1),
       rebirth: Number(u.rebirth || 0)
     }));
 
     cachedWaveTop10 = [...safeList]
       .sort((a, b) => {
-        if(b.maxWave !== a.maxWave) return b.maxWave - a.maxWave;
+        const x = a.best, y = b.best; if(y.d !== x.d) return y.d - x.d; if(y.w !== x.w) return y.w - x.w; if(x.w >= 50){ const tx = x.t ?? Infinity, ty = y.t ?? Infinity; if(tx !== ty) return tx - ty; } return b.rebirth - a.rebirth || b.lv - a.lv;
         if(a.maxWave >= 50 && b.maxWave >= 50){
           const ta = a.clearTime50 !== null ? a.clearTime50 : Infinity;
           const tb = b.clearTime50 !== null ? b.clearTime50 : Infinity;
@@ -696,8 +891,8 @@ function renderRankingList(){
     const afkAmt = getAfkRewardByRank(rank);
     const isMe = currentUser && entry.id === currentUser.id;
     const waveRightTxt = (entry.maxWave >= 50 && entry.clearTime50 !== null)
-      ? `WAVE 50 <span style="color:#6ee7b7;font-size:13px">(⏱ ${entry.clearTime50.toFixed(1)}초)</span>`
-      : `WAVE ${entry.maxWave}`;
+      ? `${DN[entry.best.d]} 50웨이브 <span style="color:#6ee7b7;font-size:13px">/ ⏱ ${fmtTime(entry.clearTime50)}</span>`
+      : `${DN[entry.best.d]} ${entry.best.w}웨이브`;
 
     const div = document.createElement('div');
     div.className = `rank-row ${rank <= 3 ? 'rank-' + rank : ''}`;
@@ -1359,10 +1554,13 @@ $('btnAuthSubmit').onclick = async () => {
       if(!Array.isArray(currentUser.hats)) currentUser.hats = [];
       if(!Array.isArray(currentUser.seenEnemies)) currentUser.seenEnemies = [];
       if(!currentUser.maxWave) currentUser.maxWave = 1;
+      if(!currentUser.enh) currentUser.enh = {};
+      if(!currentUser.ench) currentUser.ench = {};
+      if(currentUser.rbVer !== 2){ currentUser.rebirth = 0; currentUser.rbVer = 2; await dbSaveUser(); }  // 기존 환생 기록 0으로 초기화
       $('cloudStatus').textContent = '☁ 클라우드 동기화 완료';
       toast(`${id}님 환영합니다! 클라우드 데이터를 불러왔습니다.`);
     } else {
-      currentUser = defaultUserData(id, pw);
+      currentUser = defaultUserData(id, pw); currentUser.rbVer = 2;
       await dbSaveUser();
       toast(`새 계정 [${id}] 생성 완료! (초기 지원금 200 J 지급)`);
     }
@@ -1431,7 +1629,7 @@ $('btnInvToPlay').onclick = () => { refreshLobby(); show('difficulty'); };
 const P_UPGRADES = [
   { key:'atk',  name:'⚔️ 공격력 강화',   desc:lv=>`기본 공격력 +${lv*2} (+2/강)` },
   { key:'hp',   name:'❤️ 최대 체력 강화', desc:lv=>`최대 체력 +${lv*15} (+15/강)` },
-  { key:'def',  name:'🛡️ 방어력 강화',   desc:lv=>`방어력 +${lv*2} (현재 ${Math.round(((lv*2)/(lv*2+100))*100)}% 감소)` },
+  { key:'def',  name:'🛡️ 방어력 강화',   desc:lv=>`방어력 +${lv*2} (받는 피해 -${Math.round((1-armorMult(lv*2))*100)}%)` },
   { key:'spd',  name:'👟 이동속도 강화', desc:lv=>`이동속도 +${(lv*2.5).toFixed(1)}% (+2.5%/강)` },
   { key:'rate', name:'⚡ 공격속도 강화', desc:lv=>`공격속도 +${Math.round((1 - 1/(1 + lv*0.04))*100)}% (안전 점감)` }
 ];
@@ -1440,7 +1638,7 @@ function refreshInventory(){
   if(!currentUser) return;
   const rb = currentUser.rebirth || 0;
   $('invNameLv').textContent = `${currentUser.id} (LV.${currentUser.lv})`;
-  $('invRebirthBonus').textContent = `환생 ${rb}회 보너스: 전 능력치 +${rb*25}% · J/EXP +${rb*20}%`;
+  $('invRebirthBonus').textContent = `환생 ${rb}회 보너스: EXP +${rb*20}% · 체력 +${rb*10}% · 대미지 +${rb*10}%`;
   $('invJ').textContent = currentUser.j.toLocaleString();
   $('invP').textContent = currentUser.p.toLocaleString();
 
@@ -1452,18 +1650,18 @@ function refreshInventory(){
     div.className = 'upg-row';
     div.innerHTML = `
       <div><b style="font-size:13px">${u.name} <span style="color:#68d8ff">Lv.${lv}</span></b><br><small style="color:#9cc2d6;font-size:11px">${u.desc(lv)}</small></div>
-      <button class="primary" style="padding:7px 12px;font-size:12px" ${currentUser.p < 1 ? 'disabled' : ''} onclick="upgradeStatP('${u.key}')">💎 1 P</button>
+      <button class="primary" style="padding:7px 12px;font-size:12px" ${currentUser.p < pCost(lv) ? 'disabled' : ''} onclick="upgradeStatP('${u.key}')">💎 ${pCost(lv)} P</button>
     `;
     upgBox.appendChild(div);
   });
 
   const rBtn = $('btnRebirth');
-  if(currentUser.lv >= 25){
+  if(currentUser.lv >= rbReq()){
     rBtn.disabled = false;
     rBtn.textContent = `✨ 지금 환생하기 (환생 ${rb + 1}회 달성)`;
   } else {
     rBtn.disabled = true;
-    rBtn.textContent = `✨ 환생하기 (Lv.25 필요 · 현재 Lv.${currentUser.lv})`;
+    rBtn.textContent = `✨ 환생하기 (Lv.${rbReq()} 필요 · 현재 Lv.${currentUser.lv})`;
   }
 
   const wep = WEAPONS[currentUser.equippedWeapon] || WEAPONS.w_defender;
@@ -1476,7 +1674,7 @@ function refreshInventory(){
   $('slotHatName').style.color = hat ? (GACHA_RATES.find(r=>r.tier===hat.tier)?.color || '#fff') : '#64748b';
   $('slotSkinName').textContent = sk.name;
 
-  const totalDmg = wep.dmg + (hat?.dmg||0) + (sk.bonus?.dmg||0);
+  const totalDmg = Math.round(wep.dmg * (1 + 0.1 * enhLv(wep.id)) + Math.max(0, (hat?.dmg||0) * (1 - 0.1 * enhLv(hat?.id))) + (sk.bonus?.dmg||0));
   const totalHp = wep.hp + (hat?.hp||0) + (sk.bonus?.maxHp||0);
   const totalDef = (hat?.def||0) + (sk.bonus?.def||0);
   $('slotTotalBonus').textContent = `공격력 +${totalDmg} · 체력 +${totalHp} · 방어 +${totalDef}`;
@@ -1485,8 +1683,8 @@ function refreshInventory(){
 }
 
 window.upgradeStatP = async (key) => {
-  if(currentUser.p < 1) return;
-  currentUser.p -= 1;
+  if(currentUser.p < pCost(currentUser.upgrades[key] || 0)) return;
+  currentUser.p -= pCost(currentUser.upgrades[key] || 0);
   currentUser.upgrades[key] = (currentUser.upgrades[key] || 0) + 1;
   playTone(660, 'triangle', 0.1);
   await dbSaveUser();
@@ -1494,15 +1692,15 @@ window.upgradeStatP = async (key) => {
 };
 
 $('btnRebirth').onclick = async () => {
-  if(currentUser.lv < 25) return;
+  if(currentUser.lv < rbReq()) return;
   currentUser.rebirth = (currentUser.rebirth || 0) + 1;
-  currentUser.lv = 1;
+  currentUser.lv = 1; currentUser.upgrades = { atk:0, hp:0, def:0, spd:0, rate:0 };
   currentUser.exp = 0;
   playTone(880, 'triangle', 0.35, 0.25);
   await dbSaveUser();
   await refreshRankings();
   refreshInventory();
-  toast(`🎉 환생 ${currentUser.rebirth}회 성공! 영구 능력치 +25%, 보상 +20% 증가!`);
+  toast(`🎉 환생 ${currentUser.rebirth}회 성공! EXP +20% · 체력 +10% · 대미지 +10% 영구 증가! (P강화 초기화)`);
 };
 
 window.switchInvTab = (tab) => {
@@ -1531,9 +1729,9 @@ function renderInvGrid(){
           <span class="r-tag" style="font-size:11px;font-weight:900">[${w.tier}]</span>
           ${eq ? '<span style="font-size:10px;background:#0284c7;padding:2px 6px;border-radius:6px">장착중</span>' : ''}
         </div>
-        <b style="font-size:13px">${w.name}</b>
+        <b style="font-size:13px">${w.name}${enhLv(w.id) ? " +" + enhLv(w.id) : ""}</b>
         <small style="color:#9cc2d6;font-size:11px">공격 +${w.dmg} · 체력 +${w.hp} · 공속 x${(1/w.rateMult).toFixed(2)}</small>
-        <small style="color:#7ce0ff;font-size:10px">${w.special}</small>
+        <small style="color:#7ce0ff;font-size:10px">${w.special}</small>${enhHtml(w)}${enchHtml('w', w)}
       `;
       card.onclick = async () => {
         currentUser.equippedWeapon = wid;
@@ -1561,9 +1759,9 @@ function renderInvGrid(){
           <span class="r-tag" style="font-size:11px;font-weight:900">[${h.tier}]</span>
           ${eq ? '<span style="font-size:10px;background:#0284c7;padding:2px 6px;border-radius:6px">장착중</span>' : ''}
         </div>
-        <b style="font-size:13px">${h.name}</b>
+        <b style="font-size:13px">${h.name}${enhLv(h.id) ? " +" + enhLv(h.id) : ""}</b>
         <small style="color:#9cc2d6;font-size:11px">공격 +${h.dmg} · 체력 +${h.hp} · 방어 +${h.def}</small>
-        <small style="color:#fde047;font-size:10px">${h.special}</small>
+        <small style="color:#fde047;font-size:10px">${h.special}</small>${enhHtml(h)}${enchHtml('h', h)}
       `;
       card.onclick = async () => {
         currentUser.equippedHat = eq ? null : hid;
@@ -1587,7 +1785,7 @@ function renderInvGrid(){
           ${eq ? '<span style="font-size:10px;background:#0284c7;padding:2px 6px;border-radius:6px">착용중</span>' : ''}
         </div>
         <small style="color:#9cc2d6;font-size:11px">${sk.desc}</small>
-        <small style="color:#7ce0ff;font-size:11px">${owned ? '클릭하여 착용' : '미보유 (상점 구매)'}</small>
+        <small style="color:#7ce0ff;font-size:11px">${owned ? '클릭하여 착용' : '미보유 (상점 구매)'}</small>${owned ? enchHtml('s', sk) : ''}
       `;
       if(owned){
         card.onclick = async () => {
@@ -1613,15 +1811,19 @@ function refreshShop(){
   $('shopNameLv').textContent = `${currentUser.id} (LV.${currentUser.lv})`;
   $('shopJ').textContent = currentUser.j.toLocaleString();
   $('shopP').textContent = currentUser.p.toLocaleString();
+  if((currentUser.rebirth || 0) < 1) switchShopTab('skin');
   renderSkinShop();
 }
 
 window.switchShopTab = (tab) => {
+  if(tab === 'gacha' && (currentUser.rebirth || 0) < 1){ toast('🔒 1환생 달성 시 뽑기가 해금됩니다!'); tab = 'skin'; }
   $('btnShopTabGacha').className = tab === 'gacha' ? 'primary' : '';
   $('btnShopTabSkin').className = tab === 'skin' ? 'primary' : '';
   $('shopGachaView').classList.toggle('hide', tab !== 'gacha');
   $('shopSkinView').classList.toggle('hide', tab !== 'skin');
   if(tab === 'skin') renderSkinShop();
+  $('shopShadowView').classList.toggle('hide', tab !== 'shadow'); $('btnShopTabShadow').className = tab === 'shadow' ? 'primary' : '';
+  if(tab === 'shadow') renderShadow();
 };
 
 function renderSkinShop(){
@@ -1691,6 +1893,7 @@ function rollGachaTier(){
 
 window.pullGacha = async (type, count) => {
   const cost = count * 100;
+  lastGacha = { type, count };
   if(currentUser.j < cost){
     toast(`J 코인이 부족합니다! (필요: ${cost} J)`);
     return;
@@ -1727,7 +1930,7 @@ function playGachaCutscene(type, results, bestTier, bestColor){
   const closeBtn = $('btnCloseGachaAnim');
 
   grid.classList.add('hide');
-  closeBtn.classList.add('hide');
+  closeBtn.classList.add('hide'); $('btnGachaAgain').classList.add('hide');
   modal.classList.remove('hide');
 
   let t = 0;
@@ -1776,11 +1979,16 @@ function playGachaCutscene(type, results, bestTier, bestColor){
         grid.appendChild(div);
       });
       grid.classList.remove('hide');
-      closeBtn.classList.remove('hide');
+      closeBtn.classList.remove('hide'); $('btnGachaAgain').classList.remove('hide');
+      $('btnGachaAgain').textContent = `🔁 다시 뽑기 (${lastGacha.count}회 · 🟡 ${lastGacha.count * 100} J)`;
     }
   }, 50);
 
   closeBtn.onclick = () => { modal.classList.add('hide'); };
+  $('btnGachaAgain').onclick = () => {
+    if(currentUser.j < lastGacha.count * 100){ toast(`J 코인이 부족합니다! (필요: ${lastGacha.count * 100} J)`); return; }
+    modal.classList.add('hide'); window.pullGacha(lastGacha.type, lastGacha.count);
+  };
 }
 
 /* =========================================================
@@ -1801,7 +2009,8 @@ const ENEMY_CODEX_LIST = [
   { id:'boss_ebola',     name:'🩸 보스: 에볼라 바이러스', color:'#ef4444', desc:'[어려움] 체력 1.5배 & 붉은 오로라. 피격 시 10% 확률로 최대 5단계 감염(초당 피해, 이속·공격력 저하)을 유발하며 처치 후 30초마다 1단계씩 치료됩니다.' },
   { id:'boss_mers',      name:'🏜️ 보스: 메르스 (MERS)',  color:'#fb923c', desc:'[보통 전용] 체력이 3배로 강화된 중장갑 보스입니다.' },
   { id:'boss_plague',    name:'💀 보스: 흑사병',          color:'#a855f7', desc:'[어려움 전용] 체력 2배, 이속 0.5배. 1초마다 검은 바이러스를 발사해 피격 시 캐릭터를 검게 일그러뜨리며, 반경 200 검은 원 진입 시 5초간 5피해 및 0.3초당 공격력을 1씩 깎습니다.' },
-  { id:'boss_final',     name:'👑 최종 보스: 오메가 바이러스', color:'#f43f5e', desc:'[50웨이브 최종 보스] 거대한 체구와 일반 보스의 1.5배 체력, 0.2배 이동속도를 지녔으며 해당 난이도의 모든 보스와 함께 강림합니다.' }
+  { id:'boss_nemesis', name:'☠ 보스: NEMESIS-V', color:'#991b1b', desc:'[어려움 30웨이브 이상] 치명타가 아닌 일반 공격을 흡수합니다. 흡수량이 체력의 30%가 되면 플레이어에게 5 피해(10% 확률로 30)와 1초간 이동속도 50% 감소를 줍니다.' },
+  { id:'boss_final',     name:'👑 최종 보스: 오메가 바이러스', color:'#f43f5e', desc:'[50웨이브 최종 보스] 거대한 체구와 일반 보스의 5배 체력, 0.2배 이동속도를 지녔으며 해당 난이도의 모든 보스와 함께 강림합니다.' }
 ];
 
 $('btnOpenCodex').onclick = () => {
@@ -1873,22 +2082,23 @@ window.addEventListener('keyup', e => {
 
 let st, round, kills, enemies, bullets, enemyBullets, particles, coinDrops, pickedIds, pickedByTier;
 let pendingChoicesQueue = [], currentChoices = null;
-let elapsed, roundBudget, spawnedCount, spawnClock, wave50SpawnClock, boss, finalBossRef, paused, alive = false, raf, lastTime, difficulty = 'easy', runExp = 0, runDropCoins = 0;
+let elapsed, roundBudget, spawnedCount, spawnClock, wave50SpawnClock, boss, finalBossRef, paused, alive = false, raf, lastTime, difficulty = 'easy', runExp = 0, runDropCoins = 0, runTime = 0;
 
 function initGameStats(){
   const upg = currentUser.upgrades;
-  const rbMult = 1 + (currentUser.rebirth || 0) * 0.25;
+  const hpRb = 1 + (currentUser.rebirth || 0) * 0.10;
   const sk = SKINS[currentUser.equippedSkin] || SKINS.blue;
   const wep = WEAPONS[currentUser.equippedWeapon] || WEAPONS.w_defender;
   const hat = currentUser.equippedHat ? HATS[currentUser.equippedHat] : null;
 
   const sb = sk.bonus || {};
-  const wb = wep.specCode || {};
-  const hb = hat?.specCode || {};
+  const wEnh = enhInfo(wep.id), hEnh = hat ? enhInfo(hat.id) : { lv:0, sc:{} };
+  const wb = mergeSc(wep.specCode, wEnh.sc);
+  const hb = mergeSc(hat?.specCode, hEnh.sc);
 
-  const baseHp = (100 + (upg.hp * 15) + wep.hp + (hat?.hp||0) + (sb.maxHp||0)) * rbMult;
-  const baseDmg = (10 + (upg.atk * 2) + wep.dmg + (hat?.dmg||0) + (sb.dmg||0)) * rbMult;
-  const baseDef = Math.round(((upg.def || 0) * 2 + (hat?.def||0) + (sb.def||0)) * rbMult);
+  const baseHp = (100 + (upg.hp * 15) + wep.hp + (hat?.hp||0) + (sb.maxHp||0)) * hpRb;
+  const baseDmg = (10 + (upg.atk * 2) + wep.dmg * (1 + 0.1 * wEnh.lv) + Math.max(0, (hat?.dmg||0) * (1 - 0.1 * hEnh.lv)) + (sb.dmg||0)) * hpRb;
+  const baseDef = Math.round(((upg.def || 0) * 2 + (hat?.def||0) + (sb.def||0) + (hb.def||0)));
   const baseSpd = 240 * (1 + upg.spd * 0.025) * (sb.spdMult||1) * (wb.spdMult||1) * (hb.spdMult||1);
 
   const pRateFactor = 1 / (1 + (upg.rate || 0) * 0.04);
@@ -1940,6 +2150,7 @@ function initGameStats(){
     plagueZoneTimeAcc: 0
   };
 
+  applyEnchants();
   $('jumpSkillHud').classList.toggle('hide', !st.canJump);
   $('ebolaVignette').style.boxShadow = 'none';
 
@@ -1949,7 +2160,7 @@ function initGameStats(){
   pickedByTier = { '일반':[], '레어':[], '에픽':[], '전설':[] };
   pendingChoicesQueue = [];
   currentChoices = null;
-  paused = false; down = {};
+  paused = false; down = {}; runTime = 0; $('pausebox').classList.add('hide');
   $('top-upgrade').classList.remove('show');
   $('pendingUpgBtn').classList.add('hide');
 }
@@ -1993,6 +2204,7 @@ const RARITY_DATA = {
 
 // 보스 6종 (해피 바이러스는 보스에서 제외하여 일반 히든 몬스터로 편입)
 const BOSS_TYPES = {
+  nemesis:{ id:'nemesis', name:'NEMESIS-V', codex:'boss_nemesis', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#991b1b' },
   rhino:  { id:'rhino',  name:'리노바이러스',     codex:'boss_rhino',  hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#fb7185' },
   corona: { id:'corona', name:'코로나 바이러스',  codex:'boss_corona', hpMult:1.0, dmgMult:1.0, spdMult:1.0, color:'#facc15' },
   hiv:    { id:'hiv',    name:'에이즈 (HIV)',     codex:'boss_hiv',    hpMult:1.0, dmgMult:5.0, spdMult:1.0, color:'#e879f9' },
@@ -2004,7 +2216,9 @@ const BOSS_TYPES = {
 function getBossTypesForDifficulty(diff){
   if(diff === 'easy')   return [BOSS_TYPES.rhino, BOSS_TYPES.hiv];
   if(diff === 'normal') return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.mers];
-  return [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.ebola, BOSS_TYPES.plague];
+  const l = [BOSS_TYPES.rhino, BOSS_TYPES.corona, BOSS_TYPES.hiv, BOSS_TYPES.ebola, BOSS_TYPES.plague];
+  if(round >= 30) l.push(BOSS_TYPES.nemesis);
+  return l;
 }
 
 function pickRandomBossForDifficulty(){
@@ -2045,7 +2259,7 @@ function spawnNormalMonster(bonusLv = 0){
   const finalDmg = Math.max(0.1, 5 * dm.dmg * dmgLvMult * rd.dmgMult);
   const lightningSpdBonus = (specialType === 'lightning') ? 1.5 : 1.0;
   const finalSpd = 56 * dm.spd * rd.spdMult * lightningSpdBonus;
-  const finalSize = 14 * rd.sizeMult;
+  const finalSize = 14 * rd.sizeMult * (1 + (monLv - 1) / 100);
 
   enemies.push({
     x: st.x + Math.cos(ang)*dist,
@@ -2091,7 +2305,7 @@ function spawnHappyVirusMonster(){
     x: st.x + Math.cos(ang)*dist,
     y: st.y + Math.sin(ang)*dist,
     hp: finalHp, max: finalHp,
-    dmg: finalDmg, speed: finalSpd, size: 32,
+    dmg: finalDmg, speed: finalSpd, size: 32 * (1 + (monLv - 1) / 100),
     lv: monLv, rarity: '희귀', special: null,
     lightningGauge: 0, fireAuraTick: 0,
     boss: false, finalBoss: false,
@@ -2118,7 +2332,7 @@ function spawnBossByType(bType, angleOffset = null){
   recordSeenEnemy(bType.codex);
 
   // 보스 기본 체력 168 * dm.hp * hpLvMult * 보스별 배수
-  const finalHp = Math.max(1, Math.round(168 * dm.hp * hpLvMult * bType.hpMult));
+  const finalHp = Math.max(1, Math.round(BOSS_BASE_HP * dm.hp * hpLvMult * bType.hpMult));
   const finalDmg = Math.max(0.1, 12 * dm.dmg * dmgLvMult * bType.dmgMult);
   const finalSpd = 60 * dm.spd * bType.spdMult;
 
@@ -2126,7 +2340,7 @@ function spawnBossByType(bType, angleOffset = null){
     x: st.x + Math.cos(ang)*dist,
     y: st.y + Math.sin(ang)*dist,
     hp: finalHp, max: finalHp,
-    dmg: finalDmg, speed: finalSpd, size: 34,
+    dmg: finalDmg, speed: finalSpd, size: 34 * (1 + (monLv - 1) / 100),
     lv: monLv, rarity: '보스', special: null,
     lightningGauge: 0, fireAuraTick: 0,
     boss: true, finalBoss: false,
@@ -2154,7 +2368,7 @@ function spawnFinalBoss(){
 
   recordSeenEnemy('boss_final');
 
-  const finalHp = Math.max(1, Math.round(168 * 1.5 * dm.hp * hpLvMult));
+  const finalHp = Math.max(1, Math.round(BOSS_BASE_HP * 5 * dm.hp * hpLvMult));
   const finalDmg = Math.max(0.1, 18 * dm.dmg * dmgLvMult);
   const finalSpd = 60 * 0.2 * dm.spd; // 이동속도 0.2배
 
@@ -2162,7 +2376,7 @@ function spawnFinalBoss(){
     x: st.x + Math.cos(ang)*dist,
     y: st.y + Math.sin(ang)*dist,
     hp: finalHp, max: finalHp,
-    dmg: finalDmg, speed: finalSpd, size: 58,
+    dmg: finalDmg, speed: finalSpd, size: 34 * 1.5 * (1 + (monLv - 1) / 100),
     lv: monLv, rarity: '최종보스', special: null,
     lightningGauge: 0, fireAuraTick: 0,
     boss: true, finalBoss: true,
@@ -2377,7 +2591,7 @@ function addParticles(x, y, color, count=6){
 
 function spawnBossCoinFountain(bx, by, bossLv){
   const dm = getDiffMult();
-  const rbMult = 1 + (currentUser.rebirth || 0) * 0.20;
+  const rbMult = 1;
   const totalJ = Math.round((12 + bossLv * 4 + round * 1.5) * dm.coin * rbMult);
   const coinCount = Math.min(24, Math.max(8, Math.floor(totalJ / 3)));
   const valPerCoin = Math.max(1, Math.round(totalJ / coinCount));
@@ -2442,7 +2656,7 @@ function shoot(now){
 function damagePlayer(rawAmount, ignoreArmor = false){
   if(st.jumpTimer > 0) return;
 
-  const armorReduce = st.armor / (st.armor + 100);
+  const armorReduce = 1 - armorMult(st.armor);
   let dmg = ignoreArmor
     ? rawAmount
     : Math.max(1, rawAmount * (1 - st.reduce) * (1 - armorReduce));
@@ -2482,7 +2696,7 @@ function calcWaveMilestoneJ(reachedWave, won){
   else baseJ = reachedWave;
 
   const dm = getDiffMult();
-  const rbMult = 1 + (currentUser.rebirth || 0) * 0.20;
+  const rbMult = 1;
   return Math.round(baseJ * dm.coin * rbMult);
 }
 
@@ -2496,6 +2710,7 @@ async function finishGame(reason, win = false, wave50Time = null){
   $('ebolaVignette').style.boxShadow = 'none';
 
   const finalReached = win ? 50 : round;
+  recordBest(finalReached, +runTime.toFixed(2));
   if(finalReached > (currentUser.maxWave || 1)){
     currentUser.maxWave = finalReached;
   }
@@ -2569,7 +2784,7 @@ function advanceRound(){
 
 function update(dt, now){
   if(paused) return;
-  elapsed += dt;
+  elapsed += dt; runTime += dt;
 
   if(st.jumpTimer > 0) st.jumpTimer = Math.max(0, st.jumpTimer - dt);
   if(st.jumpCd > 0) st.jumpCd = Math.max(0, st.jumpCd - dt);
@@ -2638,9 +2853,10 @@ function update(dt, now){
     st.plagueDotClock = 0;
   }
 
+  if(st.nemSlow > 0) st.nemSlow -= dt;
   st.slowEffects.forEach(ef => ef.time -= dt);
   st.slowEffects = st.slowEffects.filter(ef => ef.time > 0);
-  const slowMult = Math.max(0.2, Math.pow(0.8, st.slowEffects.length));
+  const slowMult = Math.max(0.1, Math.pow(0.8, st.slowEffects.length) * (st.nemSlow > 0 ? 0.5 : 1));
   const ebolaSpdMult = Math.max(0.1, 1 - st.ebolaStage * 0.10);
 
   let mx = (down['오른쪽']?1:0) - (down['왼쪽']?1:0);
@@ -2682,8 +2898,15 @@ function update(dt, now){
   for(const e of enemies){
     const dx = st.x - e.x, dy = st.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
-    e.x += (dx / dist) * e.speed * dt;
-    e.y += (dy / dist) * e.speed * dt;
+    const spdM = e.slowT > 0 ? 1 - e.slowPct : 1;
+    if(e.slowT > 0) e.slowT -= dt;
+    if(e.burn){
+      e.burn.t -= dt; e.burn.acc += dt;
+      while(e.burn.acc >= e.burn.iv){ e.burn.acc -= e.burn.iv; applyDamageToEnemy(e, e.burn.dmg); }
+      if(e.burn.t <= 0) e.burn = null;
+    }
+    e.x += (dx / dist) * e.speed * spdM * dt;
+    e.y += (dy / dist) * e.speed * spdM * dt;
 
     if(e.boss && e.bossType){
       const bt = e.bossType.id;
@@ -2820,9 +3043,14 @@ function update(dt, now){
 
     for(const e of enemies){
       if(b.life > 0 && !b.hitSet.has(e) && Math.hypot(b.x - e.x, b.y - e.y) < e.size + st.bsize){
-        const dmgDealt = b.damage * (e.boss ? st.bossMult : 1);
+        let dmgDealt = b.damage * (e.boss ? st.bossMult : 1);
+        if(e.bossType && e.bossType.id === 'nemesis' && !b.crit){
+          e.absorb = (e.absorb || 0) + dmgDealt; dmgDealt = 0;
+          if(e.absorb >= e.max * 0.3){ e.absorb = 0; damagePlayer(Math.random() < 0.1 ? 30 : 5, true); st.nemSlow = 1; addParticles(st.x, st.y, '#991b1b', 8); }
+        }
         applyDamageToEnemy(e, dmgDealt);
         b.hitSet.add(e);
+        onEnchantHit(b, e);
         addParticles(b.x, b.y, b.crit ? '#fde047' : b.color, 3);
 
         if(e.boss && e.bossType && e.bossType.id === 'ebola' && Math.random() < 0.10){
@@ -2860,6 +3088,7 @@ function update(dt, now){
       st.damage += st.killDmg;
       if(st.vamp > 0) st.hp = Math.min(st.max, st.hp + st.vamp);
       gainKillExp(e);
+      if(st.ench && st.ench.fortune) runDropCoins += st.ench.fortune;
       const pCol = e.isHappyMonster ? '#f9a8d4' : (e.boss && e.bossType ? e.bossType.color : RARITY_DATA[e.rarity].color);
       addParticles(e.x, e.y, pCol, e.boss ? 26 : 7);
 
@@ -2942,7 +3171,7 @@ function update(dt, now){
   $('hpbar').style.width = Math.max(0, (st.hp / st.max) * 100) + '%';
   $('damage').textContent = Math.round(st.damage * Math.max(0.1, 1 - st.ebolaStage * 0.10));
 
-  const defPct = Math.round((st.armor / (st.armor + 100)) * 100);
+  const defPct = Math.round((1 - armorMult(st.armor)) * 100);
   $('armorTxt').textContent = `${st.armor} (${defPct}% 감소)`;
 
   const tags = $('statusTags');
@@ -3151,7 +3380,9 @@ function togglePause(){
 }
 $('pause').onclick = togglePause;
 $('resume').onclick = togglePause;
-$('quit').onclick = () => {
+$('quit').onclick = async () => {
+  if(alive){ alive = false; cancelAnimationFrame(raf); await settleQuit(); }
+  paused = false; $('pausebox').classList.add('hide');
   alive = false; cancelAnimationFrame(raf);
   $('top-upgrade').classList.remove('show');
   $('pendingUpgBtn').classList.add('hide');
